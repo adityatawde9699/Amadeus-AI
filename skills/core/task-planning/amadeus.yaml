@@ -13,7 +13,10 @@ triggers:
   - step-by-step plan
   - multi-step task
 keywords: [plan, planning, steps, project, milestones, breakdown, organize, schedule]
-capabilities: [tasks.read, tasks.write]
-tools: [list_tasks, add_task, add_reminder]
+# Read-only on purpose: small models call add_task on their own even when the
+# instructions say not to. Saving is a separate, explicit request ("save these
+# as tasks"), handled by normal routing.
+capabilities: [tasks.read]
+tools: [list_tasks]
 validation:
   min_chars: 80

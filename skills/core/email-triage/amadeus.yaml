@@ -2,6 +2,7 @@ version: 1.0.0
 requires_amadeus: ">=6.0"
 stage: analyze
 expert: email_expert
+require_tools: true
 max_iterations: 2
 triggers:
   - triage my inbox

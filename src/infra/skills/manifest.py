@@ -246,6 +246,7 @@ def load_manifest(
         validation=sidecar.get("validation", OutputValidation()),
         prompt_sections=tuple(sidecar.get("prompt_sections", ())),
         auto_activate=sidecar.get("auto_activate", True),
+        require_tools=sidecar.get("require_tools", False),
         has_sidecar=bool(sidecar.get("_present")),
         content_hash=content_hash(skill_dir) if compute_hash else "",
         body_chars=len(body),
@@ -363,6 +364,7 @@ def _load_sidecar(
         "validation",
         "prompt_sections",
         "auto_activate",
+        "require_tools",
         "upstream",
     }
     for key in raw:
@@ -441,6 +443,8 @@ def _load_sidecar(
 
     if "auto_activate" in raw:
         out["auto_activate"] = bool(raw["auto_activate"])
+    if "require_tools" in raw:
+        out["require_tools"] = bool(raw["require_tools"])
 
     out["prompt_sections"] = _str_list(raw.get("prompt_sections"), "prompt_sections", errors)
 

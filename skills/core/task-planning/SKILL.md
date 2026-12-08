@@ -1,6 +1,6 @@
 ---
 name: task-planning
-description: Breaks a goal or complex project into ordered, concrete steps with estimates and dependencies, and can save the steps as tasks. Use when the user asks to plan, organize or break down a multi-step project.
+description: Breaks a goal or complex project into ordered, concrete steps with estimates and dependencies, so they can be saved as tasks afterwards. Use when the user asks to plan, organize or break down a multi-step project.
 license: Apache-2.0
 metadata:
   author: amadeus-ai
@@ -17,7 +17,7 @@ metadata:
 6. Flag risks: unknowns, external dependencies, decisions the user must make first.
 
 ## Saving
-Only when the user asked to save or track the plan: create one `add_task` per step using the step text, and `add_reminder` only for steps with an explicit deadline. Otherwise just present the plan.
+This skill only plans; it cannot create tasks. End with one line telling the user they can say "save these as tasks" to track the steps.
 
 ## Output
 A numbered list: `1. [S] Verb object — done when ... (after 2)` followed by "Risks" and "First action" (the one thing to do next).

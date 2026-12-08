@@ -209,6 +209,9 @@ class SkillManifest:
     validation: OutputValidation = field(default_factory=OutputValidation)
     prompt_sections: tuple[str, ...] = ()
     auto_activate: bool = True
+    # Guided steps: must the model call a tool before answering? (web
+    # research, code review: yes; planning advice: no)
+    require_tools: bool = False
     has_sidecar: bool = False
     # --- integrity / provenance ---
     content_hash: str = ""

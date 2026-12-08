@@ -90,8 +90,11 @@ _PREAMBLE_RE = _re.compile(
     r"|(?:thinking process:?[\s\S]*?(?:\n\n|\Z))"
     # "Okay, ..." / "Alright, ..."
     r"|(?:(?:okay|alright|sure)(?:,| )[\s\S]*?(?:\n\n|\Z))"
-    # Numbered bold steps: "1.  **Analyze:**"
-    r"|(?:(?:\d+\.\s+\*\*[\s\S]*?(?:\n\n|\Z))+)"
+    # Numbered bold *reasoning* steps: "1.  **Analyze:**" — not content
+    # headings such as "1. **Summary**", which are the answer itself.
+    r"|(?:(?:\d+\.\s+\*\*(?:analy[sz]e|understand|identify|plan|determine|check|consider"
+    r"|formulate|reason|think|break(?:ing)? down|draft(?:ing)?)\b[^*\n]*\*\*"
+    r"[\s\S]*?(?:\n\n|\Z))+)"
     # Meta-analysis: "The user is asking/wants/needs..."
     r"|(?:the user (?:is|wants|needs|asked|seems|would)[\s\S]*?(?:\n\n|\Z))"
     # Self-narration: "I need to/should/will/must..."
@@ -101,14 +104,16 @@ _PREAMBLE_RE = _re.compile(
     # "First, I'll/let's/we need..."
     r"|(?:first(?:,|ly)?\s[\s\S]*?(?:\n\n|\Z))"
     r")",
-    _re.IGNORECASE | _re.MULTILINE,
+    # No MULTILINE: "^" is the start of the output. Preambles only occur
+    # there; matching every line deleted real answer paragraphs.
+    _re.IGNORECASE,
 )
 
 # Matches numbered plain-text reasoning lines ("1. The user wants X\n2. I need to Y")
 # that appear as multi-line CoT without bold formatting.
 _NUMBERED_COT_RE = _re.compile(
     r"^(?:\d+\.\s+(?:the user|i need|i should|i will|i must|i have to|i want to|check|analyze|compose|respond|this)[^\n]*\n?)+",
-    _re.IGNORECASE | _re.MULTILINE,
+    _re.IGNORECASE,  # leading block only, as above
 )
 
 
@@ -131,11 +136,18 @@ def _strip_think_tags(text: str) -> str:
         lone_close = cleaned.lower().find("</think>")
     if lone_close != -1:
         cleaned = cleaned[lone_close + len("</think>") :]
-    # 3. Strip untagged thinking preambles
-    cleaned = _PREAMBLE_RE.sub("", cleaned)
+    answer = cleaned.strip()
+    # 3. Strip untagged thinking preambles (possibly several paragraphs)
+    for _ in range(4):
+        stripped = _PREAMBLE_RE.sub("", cleaned, count=1).lstrip()
+        if stripped == cleaned.lstrip():
+            break
+        cleaned = stripped
     # 4. Strip numbered CoT reasoning lines
-    cleaned = _NUMBERED_COT_RE.sub("", cleaned)
-    return cleaned.strip()
+    cleaned = _NUMBERED_COT_RE.sub("", cleaned, count=1).strip()
+    # Heuristic stripping must never erase a whole answer: an empty reply
+    # is treated as a failure upstream, which is worse than a stray preamble.
+    return cleaned or answer
 
 
 class LlamaCppAdapter(ILLMService):

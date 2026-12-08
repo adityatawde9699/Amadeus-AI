@@ -66,6 +66,7 @@ What it lacked:
 | **The SKILL.md format is unchanged.** Amadeus-only fields go in a sidecar file, `amadeus.yaml`. | Upstream skills stay byte-for-byte. A skill without a sidecar is instruction-only, and its tools are never inferred from text. |
 | **Discovery is lexical, and trigger-gated for auto-activation.** | It needs no extra model call, takes about 0.05 ms per query, and is predictable. Keyword overlap alone never activates a skill. |
 | **Instruction budget defaults to 2,400 characters** and uses `prompt_sections` to pick sections. | The local model's context is 4,096 tokens. Section-aware trimming keeps whole sections in document order. |
+| **Act, then write.** Guided steps use the graph for tools and one plain-text call for the answer. | Measured on real 3-4B models (`evals/results/skills-live.md`). |
 | **Workflow mode** runs deterministic tool steps from YAML, with no LLM. | Diagnostics-style skills then work with no model loaded and give the same output every run. |
 | **Composition** runs steps in stage order (gather → analyze → produce). Results go forward as fenced `untrusted_data`. | Each step is small enough for a small model. Taint carries forward. A final produce step's output becomes the answer. |
 | **Skill state lives in a JSON lock file, not the database.** Run history goes to the DB. | State must survive a database reset and be reviewable. History is append-only telemetry. |
@@ -95,16 +96,36 @@ before it stages anything.
    `/skill grant` commands and buttons. Nothing has executed at this point.
 3. `loader.render()` builds a `<skill_instructions name version trust>` block
    that is neutralised, fenced, budgeted and cached by (name, hash, budget).
-4. `graph.ainvoke(task, skill_step={name, tools, block, expert,
-   max_iterations}, prior_results, thread_id=<session>:skill:<run>:<i>,
+4. **Act.** This runs only if the step has tools.
+
+   `graph.ainvoke(task, skill_step={name, tools, block, expert,
+   max_iterations, require_tools}, prior_results, thread_id=<session>:skill:<run>:<i>,
    untrusted_context=<taint so far>)`.
-5. In the expert's plan and reflect nodes, the tool menu is the allowlist and
-   the skill block follows the untrusted-data notice. The tool node rejects
-   any tool outside the allowlist before it reaches the executor, and the
-   executor still applies the profile, confirmation and taint checks.
+
+   - In the expert's plan and reflect nodes, the tool menu is the allowlist,
+     and the skill block comes after the untrusted-data notice.
+   - The tool node rejects any tool outside the allowlist before the
+     executor sees it. The executor still applies the profile, confirmation
+     and taint gate.
+   - The "pick a tool" retry nudge is only used for skills that declare
+     `require_tools: true`.
+   - The step's answer is kept if the model wrote it and it passes the
+     skill's output checks.
+5. **Write.** This runs for instruction-only steps, and when the act phase
+   produced nothing usable: an empty or placeholder answer such as "Task
+   complete", the graph's joined raw tool output, or an answer that fails
+   the checks.
+
+   - One plain-text LLM call gets the skill block, the policy notice, the
+     earlier step results and the tool observations (both fenced as
+     `untrusted_data`), and the task inside `user_task`.
+   - Small models handle tool selection fine in the JSON loop, but write
+     poor long answers inside a JSON string. The live eval showed this,
+     going from 4/9 to 9/9 on Qwen3-4B.
 6. `validate_output` checks min/max characters, must-include and
-   must-not-include, and whether the output reports failure. A failed check
-   gets one retry with the failures named, then `validation_failed`.
+   must-not-include, and whether the output reports failure. A failed
+   check gets one rewrite with the failures named; after that the result is
+   `validation_failed`.
 7. The recorder logs the run and its steps. Text is redacted and only
    previews are kept.
 

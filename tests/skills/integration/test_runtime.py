@@ -294,3 +294,92 @@ async def test_community_step_arms_taint_gate_for_next_step(env: Env) -> None:
     # and no confirmation channel exists → it did not run.
     assert "add_task" not in env.calls.names()
     assert outcome.skills == ["web-research", "saver"]
+
+
+# --- act-then-write ------------------------------------------------------------
+
+
+async def test_instruction_only_skill_writes_in_one_plain_call(env: Env) -> None:
+    _report(env)
+    env.refresh()
+    env.llm.queue = ["# Report\n\nSummary: robots are getting better at walking."]
+    outcome = await env.runtime.run(["report-writing"], "write a report on robots", make_context())
+    assert outcome.ok, outcome.text
+    assert outcome.text.startswith("# Report")
+    assert len(env.llm.prompts) == 1  # no JSON planning loop
+    prompt = env.llm.prompts[0]
+    assert '<skill_instructions name="report-writing"' in prompt
+    assert "No tools are available in this step" in prompt
+    assert "Respond with JSON" not in prompt
+
+
+async def test_placeholder_answer_after_tools_is_rewritten_from_observations(env: Env) -> None:
+    _web_research(env)
+    env.refresh()
+    env.llm.queue = [
+        env.llm.call("web_search", query="robots"),
+        env.llm.finish("Task complete"),
+        "Robots learned to walk (https://example.org/a).",
+    ]
+    outcome = await env.runtime.run(["web-research"], "find sources on robots", make_context())
+    assert outcome.ok, outcome.text
+    assert outcome.text == "Robots learned to walk (https://example.org/a)."
+    write_prompt = env.llm.prompts[-1]
+    assert '<untrusted_data source="tool">' in write_prompt
+    assert "Results for robots: https://example.org/a" in write_prompt
+
+
+async def test_write_pass_unwraps_json_habit(env: Env) -> None:
+    _report(env)
+    env.refresh()
+    env.llm.queue = [env.llm.finish("# Report\nThe actual report text.")]
+    outcome = await env.runtime.run(["report-writing"], "q", make_context())
+    assert outcome.text == "# Report\nThe actual report text."
+
+
+async def test_write_pass_placeholder_twice_fails(env: Env) -> None:
+    _report(env)
+    env.refresh()
+    env.llm.queue = ["Task complete.", "Done"]
+    outcome = await env.runtime.run(["report-writing"], "q", make_context())
+    assert outcome.status == "failed"
+
+
+async def test_optional_tool_skill_may_answer_without_tools(env: Env) -> None:
+    """No "pick a tool" nudge for a skill that doesn't require tools."""
+    write_skill(
+        env.core, "planner", sidecar={"capabilities": ["tasks.write"], "tools": ["add_task"]}
+    )
+    env.refresh()
+    env.llm.queue = [env.llm.finish("1. Back up\n2. Migrate\n3. Verify the new site")]
+    outcome = await env.runtime.run(["planner"], "make a plan", make_context())
+    assert outcome.ok and env.calls.calls == []
+    assert len(env.llm.prompts) == 1
+    assert "You answered FINISH without calling a tool" not in env.llm.prompts[0]
+
+
+async def test_required_tool_skill_is_nudged_once(env: Env) -> None:
+    _web_research(env, require_tools=True)
+    env.refresh()
+    env.llm.queue = [
+        env.llm.finish("from memory"),
+        env.llm.call("web_search", query="x"),
+        env.llm.finish("found https://example.org/a"),
+    ]
+    outcome = await env.runtime.run(["web-research"], "find sources on x", make_context())
+    assert outcome.ok
+    assert "You answered FINISH without calling a tool" in env.llm.prompts[1]
+    assert env.calls.names() == ["web_search"]
+
+
+async def test_raw_tool_dump_is_rewritten(env: Env) -> None:
+    """Graph answered with joined tool output (no model answer) → write pass."""
+    _web_research(env)
+    env.refresh()
+    env.llm.queue = [
+        env.llm.call("web_search", query="robots"),
+        env.llm.call("FINISH"),  # FINISH without an answer
+        "Robots are improving (https://example.org/a).",
+    ]
+    outcome = await env.runtime.run(["web-research"], "find sources on robots", make_context())
+    assert outcome.text == "Robots are improving (https://example.org/a)."

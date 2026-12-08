@@ -15,6 +15,7 @@
 | Skills: `/skill search` is offline | Suggests installed skills and the static `skills/catalog.yaml`; there is no live registry search |
 | Skills: no in-graph HITL pause | Confirmations inside a skill step use the session's confirmation callback; the LangGraph `interrupt` flow is not used for skill steps |
 | Skills: PDFs / charts / calendar | `document-analysis` reads text files (convert PDFs first); `data-analysis` draws text charts only; there is no calendar tool, so no calendar skill |
+| Skills: model size matters | On Llama-3.2-3B, analysis skills (code review, debugging) are noticeably weaker than on Qwen3-4B; see `evals/results/skills-live.md` |
 | Skills: scanner is advisory | Regex-based; enforcement does not depend on it (see `docs/architecture/skill_security.md`) |
 
 ---

@@ -2,6 +2,7 @@ version: 1.0.0
 requires_amadeus: ">=6.0"
 stage: analyze
 expert: developer_expert
+require_tools: true
 max_iterations: 6
 auto_activate: false
 triggers:

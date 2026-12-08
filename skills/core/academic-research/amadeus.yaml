@@ -2,6 +2,7 @@ version: 1.0.0
 requires_amadeus: ">=6.0"
 stage: gather
 expert: research_expert
+require_tools: true
 max_iterations: 5
 triggers:
   - research papers

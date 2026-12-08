@@ -248,3 +248,17 @@ def test_state_store_roundtrip_and_corruption(tmp_path: Path) -> None:
     fresh = SkillStateStore(path)
     assert fresh.all() == {}
     assert list(tmp_path.glob("skills.lock.corrupt-*"))
+
+
+def test_tool_dump_detection() -> None:
+    from src.app.services.skills.runtime import _is_tool_dump
+
+    obs = [
+        "fs_list_directory: 📂 Contents of `.`:\n  📄 utils.py",
+        "fs_search_files: 🔍 None found.",
+    ]
+    used = ["fs_list_directory", "fs_search_files"]
+    assert _is_tool_dump("📂 Contents of `.`:\n  📄 utils.py 🔍 None found.", obs, used)
+    assert _is_tool_dump("fs_list_directory; fs_search_files", obs, used)
+    assert not _is_tool_dump("utils.py divides by zero on empty input.", obs, used)
+    assert not _is_tool_dump("anything", obs, [])

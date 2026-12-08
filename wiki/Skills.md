@@ -85,6 +85,7 @@ keywords: [meeting, transcript, action]
 capabilities: [tasks.write]       # what it may do; see below
 tools: [add_task]                 # which registered tools it may call
 max_iterations: 3
+require_tools: false       # true: the model must call a tool before answering
 validation: {min_chars: 80, must_include: ["—"]}
 prompt_sections: [Meeting notes]  # sections to keep when trimming to budget
 ```

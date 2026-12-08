@@ -82,6 +82,7 @@ class AmadeusState(TypedDict, total=False):
     active_skill: str
     skill_tools: list[str]
     skill_block: str
+    skill_require_tools: bool
     skill_prior: list[str]
 
 
@@ -102,6 +103,9 @@ class AgentResult:
     error: str | None = None
     plan: str | None = None
     expert_used: str | None = None
+    # Raw tool observations of the run ("tool: result" lines). Skill steps use
+    # them to write the final answer when the graph's own answer is unusable.
+    observations: list[str] = field(default_factory=list)
     # Phase 4 — in-graph human-in-the-loop. When the graph pauses on a risky
     # tool, the run returns with requires_hitl=True; the caller approves/denies
     # and resumes via AmadeusGraph.aresume(hitl_request_id, approved).

@@ -264,6 +264,7 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
             "active_skill": "",
             "skill_tools": [],
             "skill_block": "",
+            "skill_require_tools": False,
             "skill_prior": list(prior_results or []),
         }
         if skill_step:
@@ -272,6 +273,7 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
                     "active_skill": str(skill_step["name"]),
                     "skill_tools": list(skill_step.get("tools", [])),
                     "skill_block": str(skill_step.get("block", "")),
+                    "skill_require_tools": bool(skill_step.get("require_tools", False)),
                     "routing_intent": "skill",
                     "routing_target": str(skill_step.get("expert", "generalist")),
                     "allow_orchestration": False,
@@ -336,6 +338,7 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
             total_iterations=final_state.get("iteration", 0),
             plan=final_state.get("plan"),
             expert_used=final_state.get("active_expert"),
+            observations=list(final_state.get("observations", [])),
         )
 
         # Phase 4: reflective learning — record this run's tool outcomes so

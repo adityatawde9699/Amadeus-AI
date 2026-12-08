@@ -128,9 +128,9 @@
       },
       {
         "skill": "task-planning",
-        "raw_body_chars": 896,
-        "prompt_chars": 999,
-        "est_tokens": 249
+        "raw_body_chars": 835,
+        "prompt_chars": 938,
+        "est_tokens": 234
       },
       {
         "skill": "test-driven-development",
@@ -147,8 +147,8 @@
     ]
   },
   "latency_ms": {
-    "median": 0.050382001063553616,
-    "p95": 0.06377399949997198
+    "median": 0.047453000661334954,
+    "p95": 0.05973399856884498
   },
   "enforcement": {
     "skills": 15,

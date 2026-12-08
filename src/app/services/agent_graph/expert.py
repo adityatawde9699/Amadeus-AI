@@ -205,11 +205,14 @@ Respond with JSON only:
                 # tools. Finishing before calling any is almost always the model
                 # imagining the work was done ("goal already exists"): ask once
                 # more, stating that plainly. A second FINISH is accepted.
-                if (
-                    (profile.categories or skill_active)
-                    and str(parsed.get("tool", "FINISH")) in ("FINISH", "")
-                    and step_tools
-                ):
+                # Skill steps decide this themselves (``require_tools``): a
+                # planning or advice skill may answer without any tool.
+                must_act = (
+                    bool(state.get("skill_require_tools"))
+                    if skill_active
+                    else bool(profile.categories)
+                )
+                if must_act and str(parsed.get("tool", "FINISH")) in ("FINISH", "") and step_tools:
                     retry = (
                         prompt + "\n\nYou answered FINISH without calling a tool. No tool has run "
                         "and nothing has been done yet. Pick the tool that performs the "

@@ -30,12 +30,14 @@ Execution model
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from src.app.services.skills.loader import SKILL_POLICY_NOTICE
 from src.app.services.skills.permissions import capability_for_tool, describe_capability
 from src.app.services.skills.registry import SkillDependencyError
 from src.core.domain.skills import (
@@ -45,6 +47,7 @@ from src.core.domain.skills import (
     SkillSelection,
     SkillStage,
 )
+from src.core.prompt_safety import UNTRUSTED_DATA_NOTICE, wrap_untrusted, wrap_user_task
 from src.infra.tools.base import reported_failure
 
 
@@ -74,6 +77,65 @@ _GRAPH_FALLBACK_ANSWERS = frozenset(
     }
 )
 _MAX_SCRIPT_BYTES = 64 * 1024
+# Context the write pass may spend on earlier steps / tool results (chars).
+# With a 2,400-char skill block this stays well inside a 4k-token model.
+_PRIOR_CHARS = 2500
+_OBSERVATION_CHARS = 3500
+_PLACEHOLDERS = frozenset(
+    {"", "task complete", "task completed", "done", "completed", "finished", "ok", "n/a"}
+)
+
+
+def _is_placeholder(text: str) -> bool:
+    """An answer that says nothing (a model's 'Task complete', a graph fallback)."""
+    norm = text.strip().strip(".!").lower()
+    return norm in _PLACEHOLDERS or text.strip() in _GRAPH_FALLBACK_ANSWERS
+
+
+def _is_tool_dump(text: str, observations: list[str], tools_used: list[str]) -> bool:
+    """True when the graph's answer was not written by the model.
+
+    Without a FINISH answer, AmadeusGraph's synthesize node joins the raw
+    tool results, and the keyword fallback answers with the tool names. Both
+    are fine for a one-shot tool request and useless as a skill's answer.
+    """
+    if not tools_used:
+        return False
+    # Remove every observation body; if nothing but whitespace is left, the
+    # "answer" was assembled from tool output (whichever node joined it).
+    rest = text
+    bodies = [o.split(":", 1)[1].strip() for o in observations if ":" in o]
+    for body in sorted((b for b in bodies if b), key=len, reverse=True):
+        rest = rest.replace(body, "")
+    if bodies and not rest.strip():
+        return True
+    names = {n.strip() for n in text.split(";")}
+    return bool(names) and names <= set(tools_used)
+
+
+def _unwrap_answer(raw: str) -> str:
+    """Models used to the JSON tool loop sometimes answer ``{"tool": "FINISH",
+    "args": {"answer": ...}}`` even when asked for prose; take the answer out."""
+    text = raw.strip()
+    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.DOTALL)
+    candidate = fence.group(1) if fence else text
+    if candidate.startswith("{") and candidate.endswith("}"):
+        try:
+            data = json.loads(candidate)
+        except ValueError:
+            return text
+        if isinstance(data, dict):
+            nested = data.get("args")
+            args: dict[str, Any] = nested if isinstance(nested, dict) else data
+            for key in ("answer", "final_answer", "response", "text"):
+                value = args.get(key)
+                if isinstance(value, str) and value.strip():
+                    return value.strip()
+            if "tool" in data or "args" in data:
+                return ""  # a tool-loop reply with no answer in it
+    return text
+
+
 _STEP_OUTPUT_CHARS = 6000
 
 
@@ -298,27 +360,41 @@ class SkillRuntime:
         index: int,
         tainted: bool,
     ) -> tuple[str, list[str], bool, str | None, list[str]]:
+        """Act (graph, tools) then write (plain-text generation).
+
+        Small models do tool selection well in the graph's JSON loop but write
+        poor long answers inside a JSON string. So:
+
+        * a step with tools runs the graph; a usable answer that passes the
+          skill's checks is returned as is;
+        * otherwise - and always for instruction-only steps - one plain-text
+          call writes the answer from the skill instructions, the task, earlier
+          steps and the tool observations, with one retry on failed checks.
+        """
         assert self.graph is not None
         manifest = record.manifest
-        skill_step = {
-            "name": manifest.name,
-            "tools": self.registry.tools_for(manifest.name),
-            "block": self.loader.render(manifest, self.instruction_budget),
-            "expert": manifest.expert,
-            "max_iterations": manifest.max_iterations,
-        }
-        attempt_task = task
+        tools = self.registry.tools_for(manifest.name)
+        block = self.loader.render(manifest, self.instruction_budget)
         used: list[str] = []
+        observations: list[str] = []
         problems: list[str] = []
-        attempts = 2 if self.retry_on_validation_failure else 1
-        for attempt in range(attempts):
+
+        if tools:
+            skill_step = {
+                "name": manifest.name,
+                "tools": tools,
+                "block": block,
+                "expert": manifest.expert,
+                "max_iterations": manifest.max_iterations,
+                "require_tools": manifest.require_tools,
+            }
             result = await asyncio.wait_for(
                 self.graph.ainvoke(
-                    task=attempt_task,
+                    task=task,
                     context=context,
                     skill_step=skill_step,
                     prior_results=prior,
-                    thread_id=f"{context.session_id}:skill:{run.run_id}:{index}:{attempt}",
+                    thread_id=f"{context.session_id}:skill:{run.run_id}:{index}",
                     untrusted_context=tainted,
                 ),
                 timeout=self.step_timeout,
@@ -332,18 +408,91 @@ class SkillRuntime:
                     "paused waiting for approval (in-graph HITL is not supported for skills)",
                     [],
                 )
-            text = result.final_answer.strip()
-            if not result.success or text in _GRAPH_FALLBACK_ANSWERS:
-                return "", used, False, result.error or "no answer produced", []
+            observations = [
+                o for o in result.observations if not o.startswith("FINISH:") and o.strip()
+            ]
+            draft = result.final_answer.strip()
+            if (
+                result.success
+                and not _is_placeholder(draft)
+                and not _is_tool_dump(draft, result.observations, result.tools_used)
+            ):
+                problems = validate_output(draft, manifest.validation)
+                if not problems:
+                    return draft, used, True, None, []
+                logger.info("skill %s output failed validation: %s", manifest.name, problems)
+
+        if self.graph.llm_generate is None:
+            return "", used, False, "no language model is available to write the answer", []
+
+        attempts = 2 if self.retry_on_validation_failure else 1
+        text = ""
+        for _ in range(attempts):
+            prompt = self._write_prompt(block, task, prior, observations, problems)
+            try:
+                raw = await asyncio.wait_for(
+                    self.graph.llm_generate(prompt), timeout=self.step_timeout
+                )
+            except TimeoutError:
+                return "", used, False, "timed out writing the answer", []
+            text = _unwrap_answer(str(raw or ""))
+            if _is_placeholder(text):
+                problems = ["no usable answer was written"]
+                continue
             problems = validate_output(text, manifest.validation)
             if not problems:
                 return text, used, True, None, []
             logger.info("skill %s output failed validation: %s", manifest.name, problems)
-            attempt_task = (
-                f"{task}\n\n(Your previous answer did not meet the skill's output checks: "
-                f"{'; '.join(problems)}. Produce a corrected answer.)"
-            )
+        if _is_placeholder(text):
+            return "", used, False, "no answer produced", []
         return text, used, True, None, problems
+
+    @staticmethod
+    def _write_prompt(
+        block: str,
+        task: str,
+        prior: list[str],
+        observations: list[str],
+        problems: list[str],
+    ) -> str:
+        parts = [
+            "You are Amadeus AI, a careful personal assistant.",
+            UNTRUSTED_DATA_NOTICE,
+            SKILL_POLICY_NOTICE.replace(
+                " Only the tools listed below exist for this step.",
+                " No tools are available in this step.",
+            ),
+            block,
+        ]
+        if prior:
+            joined = "\n\n".join(prior)
+            parts.append(
+                "Results of earlier steps:\n"
+                + wrap_untrusted(
+                    joined[-_PRIOR_CHARS:], source="previous_step", max_chars=_PRIOR_CHARS
+                )
+            )
+        if observations:
+            joined = "\n\n".join(observations)
+            parts.append(
+                "Tool results gathered for this task:\n"
+                + wrap_untrusted(
+                    joined[-_OBSERVATION_CHARS:], source="tool", max_chars=_OBSERVATION_CHARS
+                )
+            )
+        parts.append("Task:\n" + wrap_user_task(task))
+        if problems:
+            parts.append(
+                "A previous answer did not meet the skill's output checks: "
+                + "; ".join(problems)
+                + ". Fix that in this answer."
+            )
+        parts.append(
+            "Follow the skill instructions and write the complete final answer for the user "
+            "now, in plain text or Markdown. Do not reply with JSON, do not describe what you "
+            "would do, and do not claim actions that the tool results do not show."
+        )
+        return "\n\n".join(parts)
 
     # ------------------------------------------------------------------
     # Deterministic workflow steps — no LLM
