@@ -1,0 +1,18 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+max_iterations: 6
+triggers:
+  - review this code
+  - review the code
+  - code review
+  - identify bugs
+  - find bugs in
+  - inspect the project
+  - audit the code
+keywords: [code, review, bugs, security, project, repository, github, refactor, audit]
+capabilities: [filesystem.read]
+tools: [fs_list_directory, fs_search_files, fs_read_file, search_codebase]
+validation:
+  min_chars: 80

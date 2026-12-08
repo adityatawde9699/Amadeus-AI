@@ -1,0 +1,24 @@
+# Amadeus sidecar for a vendored third-party skill. SKILL.md and the
+# supporting .md files are upstream content, unmodified (see UPSTREAM.md).
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+max_iterations: 6
+prompt_sections: ["Overview", "The Iron Law", "Quick Reference", "The Four Phases", "Phase 1"]
+triggers:
+  - debug this
+  - debug the
+  - find the root cause
+  - root cause of
+  - why is this failing
+  - test is failing
+  - tests are failing
+keywords: [debug, bug, error, failing, exception, crash, root, cause, broken]
+capabilities: [filesystem.read]
+tools: [fs_read_file, fs_search_files, fs_list_directory, search_codebase]
+upstream:
+  repository: https://github.com/obra/superpowers
+  path: skills/systematic-debugging
+  commit: 22f0b463e7a5e579904dd6211a520321035526f7
+  license: MIT

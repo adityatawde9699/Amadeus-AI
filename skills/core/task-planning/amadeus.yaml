@@ -1,0 +1,19 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: general
+expert: task_expert
+max_iterations: 6
+triggers:
+  - plan a complex
+  - break down the project
+  - break this down
+  - make a plan for
+  - create a plan for
+  - plan the steps
+  - step-by-step plan
+  - multi-step task
+keywords: [plan, planning, steps, project, milestones, breakdown, organize, schedule]
+capabilities: [tasks.read, tasks.write]
+tools: [list_tasks, add_task, add_reminder]
+validation:
+  min_chars: 80

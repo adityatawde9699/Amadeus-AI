@@ -1,0 +1,17 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: produce
+expert: generalist
+max_iterations: 1
+triggers:
+  - summarize this
+  - summarise this
+  - give me a tl;dr
+  - executive summary
+  - extract the action items
+  - list the action items
+keywords: [summary, summarize, condense, tldr, bullets, action, items, recap]
+capabilities: []
+tools: []
+validation:
+  min_chars: 20

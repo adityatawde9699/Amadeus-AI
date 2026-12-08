@@ -142,6 +142,7 @@ class TelegramTransport:
             from telegram.ext import (
                 ApplicationBuilder,
                 CallbackQueryHandler,
+                CommandHandler,
                 MessageHandler,
                 filters,
             )
@@ -170,6 +171,12 @@ class TelegramTransport:
             # Register the main message handler
             self._application.add_handler(
                 MessageHandler(filters.TEXT & (~filters.COMMAND), self._handle_message)
+            )
+            # Slash commands the CommandRouter understands. The text handler
+            # above excludes COMMAND updates, so without this /skill (and the
+            # long-documented /research) never reached the router.
+            self._application.add_handler(
+                CommandHandler(["skill", "skills", "research"], self._handle_message)
             )
             # Register callback query handler for inline button confirmations
             self._application.add_handler(CallbackQueryHandler(self._handle_callback_query))
@@ -320,15 +327,22 @@ class TelegramTransport:
             async def _notify(notification: Any) -> None:
                 await self.send_message(chat_id, notification.render())
 
+            context = self._request_context(chat_id, request_id)
+
             # ── Command-and-control: explicit task commands ──────────────────
             command_router = self._get_command_router()
             if command_router is not None:
+                # Skill commands may run tools (/skill run): give them the
+                # same per-session confirmation and progress channels.
+                self._register_session_channels(service, chat_id, session_id)
                 try:
                     handled = await command_router.try_handle(
                         text,
                         notify=_notify,
                         request_id=request_id,
                         session_id=session_id,
+                        context=context,
+                        reply=self._reply_callback(chat_id),
                     )
                     if handled:
                         return
@@ -336,37 +350,20 @@ class TelegramTransport:
                     logger.exception("telegram_command_handling_failed")
                     await self.send_message(chat_id, "⚠️ Sorry, that command failed.")
                     return
+                finally:
+                    self._unregister_session_channels(service, session_id)
 
             # ── Conversational / runtime task path ───────────────────────────
             # Register a request-scoped, per-session confirmation callback rather
             # than mutating the shared executor (which would let concurrent
             # requests cross-talk approval channels).
-            settings = get_settings()
-            elevated = settings.telegram_elevated_ids()
-            # Allowlisted users run at STANDARD; SYSTEM_FULL requires explicit
-            # elevation via TELEGRAM_ELEVATED_CHAT_IDS.
-            profile = (
-                PermissionProfile.SYSTEM_FULL if chat_id in elevated else PermissionProfile.STANDARD
-            )
-            service.tool_executor.register_confirmation_callback(
-                session_id, TelegramConfirmationCallback(self, chat_id)
-            )
-
+            self._register_session_channels(service, chat_id, session_id)
             try:
-                context = RequestContext(
-                    request_id=request_id,
-                    session_id=session_id,
-                    user_id=session_id,
-                    permissions=profile,
-                    memory_scope="global",
-                    trace_id=str(uuid.uuid4()),
-                    cancellation_token=asyncio.Event(),
-                )
                 response = await self.runtime.process_task(context, text)
                 logger.info("Telegram response for chat_id=%s: %s", chat_id, str(response)[:100])
             finally:
-                # Always remove the per-session callback, even on exception.
-                service.tool_executor.unregister_confirmation_callback(session_id)
+                # Always remove the per-session callbacks, even on exception.
+                self._unregister_session_channels(service, session_id)
 
             reply_text = response if isinstance(response, str) else str(response)
             reply_text = self._apply_output_policy(
@@ -392,12 +389,113 @@ class TelegramTransport:
                 chat_id, "⚠️ Sorry, something went wrong processing your request."
             )
 
+    # -----------------------------------------------------------------------
+    # Session helpers (permission profile, confirmation + progress channels)
+    # -----------------------------------------------------------------------
+
+    @staticmethod
+    def _request_context(chat_id: int, request_id: str | None = None) -> RequestContext:
+        settings = get_settings()
+        elevated = settings.telegram_elevated_ids()
+        # Allowlisted users run at STANDARD; SYSTEM_FULL requires explicit
+        # elevation via TELEGRAM_ELEVATED_CHAT_IDS.
+        profile = (
+            PermissionProfile.SYSTEM_FULL if chat_id in elevated else PermissionProfile.STANDARD
+        )
+        session_id = str(chat_id)
+        return RequestContext(
+            request_id=request_id or str(uuid.uuid4()),
+            session_id=session_id,
+            user_id=session_id,
+            permissions=profile,
+            memory_scope="global",
+            trace_id=str(uuid.uuid4()),
+            cancellation_token=asyncio.Event(),
+        )
+
+    def _register_session_channels(self, service: Any, chat_id: int, session_id: str) -> None:
+        service.tool_executor.register_confirmation_callback(
+            session_id, TelegramConfirmationCallback(self, chat_id)
+        )
+        engine = getattr(service, "skill_engine", None)
+        if engine is not None:
+
+            async def _progress(message: str) -> None:
+                await self.send_message(chat_id, message, parse_mode=None)
+
+            engine.runtime.register_progress(session_id, _progress)
+
+    @staticmethod
+    def _unregister_session_channels(service: Any, session_id: str) -> None:
+        service.tool_executor.unregister_confirmation_callback(session_id)
+        engine = getattr(service, "skill_engine", None)
+        if engine is not None:
+            engine.runtime.unregister_progress(session_id)
+
+    def _reply_callback(self, chat_id: int) -> Any:
+        """Send a command reply; buttons carry single-use skill action tokens."""
+
+        async def _reply(text: str, buttons: list[list[tuple[str, str]]]) -> None:
+            if buttons:
+                rows = [
+                    [{"text": label, "callback_data": f"skact:{token}"} for label, token in row]
+                    for row in buttons
+                ]
+                if await self.send_buttons(chat_id, text, rows):
+                    return
+            # Plain text: skill reports contain '_' and '*' that break Markdown.
+            await self.send_message(chat_id, text, parse_mode=None)
+
+        return _reply
+
+    def _chat_authorised(self, chat_id: int | None) -> bool:
+        if chat_id is None:
+            return False
+        allowed_ids, valid = get_settings().parse_telegram_allowlist()
+        return bool(valid and chat_id in allowed_ids)
+
+    async def _handle_skill_action(self, query: Any, token: str) -> None:
+        """A skill button was pressed: re-check authorisation, run its command."""
+        chat_id = getattr(getattr(query, "message", None), "chat_id", None)
+        if not self._chat_authorised(chat_id):
+            logger.warning("Ignoring skill action from unauthorised chat_id=%s", chat_id)
+            return
+        assert chat_id is not None
+        router = self._get_command_router()
+        service = getattr(self.runtime, "amadeus_service", None) if self.runtime else None
+        if router is None or service is None:
+            return
+        context = self._request_context(chat_id)
+
+        async def _notify(notification: Any) -> None:
+            await self.send_message(chat_id, notification.render())
+
+        self._register_session_channels(service, chat_id, context.session_id)
+        try:
+            handled = await router.handle_skill_action(
+                token, context=context, notify=_notify, reply=self._reply_callback(chat_id)
+            )
+        finally:
+            self._unregister_session_channels(service, context.session_id)
+        if handled:
+            try:
+                await query.edit_message_reply_markup(reply_markup=None)
+            except Exception as e:
+                logger.debug("Failed to clear skill buttons: %s", e)
+        else:
+            await self.send_message(chat_id, "That button has expired.", parse_mode=None)
+
     async def _handle_callback_query(self, update: Any, context: Any) -> None:
-        """Handle inline button clicks for confirmations."""
+        """Handle inline button clicks for confirmations and skill actions."""
         query = update.callback_query
         await query.answer()
 
         data = query.data
+        if data and data.startswith("skact:"):
+            task = asyncio.create_task(self._handle_skill_action(query, data.split(":", 1)[1]))
+            self._active_tasks.add(task)
+            task.add_done_callback(self._active_tasks.discard)
+            return
         if data and (data.startswith(("confirm_yes:", "confirm_no:"))):
             approved = data.startswith("confirm_yes:")
             request_id = data.split(":", 1)[1]
@@ -541,7 +639,9 @@ class TelegramTransport:
         suffix = "\n\n… [message truncated]"
         return text[: self._TELEGRAM_MAX_LEN - len(suffix)] + suffix
 
-    async def send_message(self, chat_id: int, text: str, parse_mode: str = "Markdown") -> bool:
+    async def send_message(
+        self, chat_id: int, text: str, parse_mode: str | None = "Markdown"
+    ) -> bool:
         """
         Send a text message to a Telegram chat.
 

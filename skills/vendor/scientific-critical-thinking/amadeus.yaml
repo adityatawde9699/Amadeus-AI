@@ -1,0 +1,23 @@
+# Amadeus sidecar for a vendored third-party skill (upstream content unmodified;
+# four of the eight upstream reference files are included).
+version: 1.5.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: research_expert
+max_iterations: 3
+prompt_sections: ["Overview", "Appraisal Workflow", "General Approach", "When Providing Critique", "When Uncertain"]
+triggers:
+  - evaluate the evidence
+  - evaluate this study
+  - critically evaluate
+  - critique this study
+  - how strong is the evidence
+  - appraise the evidence
+keywords: [evidence, study, bias, confounder, methodology, appraisal, statistics, critique, scientific]
+capabilities: []
+tools: []
+upstream:
+  repository: https://github.com/K-Dense-AI/scientific-agent-skills
+  path: skills/scientific-critical-thinking
+  commit: 06ce43d059369d7e1d7c3dad9f9df57c120f9368
+  license: MIT

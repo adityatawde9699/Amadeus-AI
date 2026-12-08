@@ -1,0 +1,45 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+mode: workflow
+stage: gather
+triggers:
+  - system health check
+  - run diagnostics
+  - run a diagnostic
+  - system diagnostics
+  - diagnose my system
+  - full system check
+keywords: [system, health, diagnostics, cpu, memory, disk, processes, alerts]
+capabilities: [system.monitor]
+tools: [get_full_system_report, check_system_alerts, get_disk_usage, get_running_processes]
+workflow:
+  - id: report
+    tool: get_full_system_report
+  - id: alerts
+    tool: check_system_alerts
+    optional: true
+  - id: disk
+    tool: get_disk_usage
+    args:
+      path: /
+    optional: true
+  - id: processes
+    tool: get_running_processes
+    args:
+      count: "5"
+    optional: true
+output_template: |
+  🩺 System diagnostics
+
+  {steps.report.output}
+
+  Alerts:
+  {steps.alerts.output}
+
+  Disk (/):
+  {steps.disk.output}
+
+  Top processes:
+  {steps.processes.output}
+validation:
+  min_chars: 40

@@ -1,0 +1,19 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+max_iterations: 6
+triggers:
+  - analyze the csv
+  - analyse the csv
+  - analyze this csv
+  - analyze the dataset
+  - analyze this dataset
+  - csv dataset
+  - visualize the data
+  - generate visualizations
+keywords: [data, dataset, csv, statistics, analysis, visualization, chart, correlation, spreadsheet]
+capabilities: [filesystem.read, code.execute]
+tools: [fs_search_files, fs_read_file, execute_python_script]
+validation:
+  min_chars: 80

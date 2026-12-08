@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 
     from src.app.services.goal_executor import GoalExecutor
     from src.app.services.notification_policy import OutputDeliveryPolicy
+    from src.app.services.skills import SkillEngine
     from src.core.interfaces.repositories import IGoalRepository, ITaskRepository
     from src.infra.cache.cache_service import CacheService
     from src.infra.llm.router import LLMRouter
@@ -491,10 +492,50 @@ def _build_command_router(research_orchestrator: object) -> object:
     from src.app.services.command_router import CommandRouter
 
     settings = get_settings()
+
+    def _skill_commands() -> object | None:
+        # Resolved lazily: building AmadeusService (and its model router) must
+        # not happen just because the command router was created.
+        engine = get_skill_engine()
+        return engine.commands if engine is not None else None
+
     return CommandRouter(
         research_orchestrator,  # type: ignore[arg-type]
         forward_progress=settings.RESEARCH_PROGRESS_NOTIFICATIONS,
+        skill_commands=_skill_commands,
     )
+
+
+def _build_amadeus_service(**kwargs: object) -> AmadeusService:
+    """Construct AmadeusService and attach the Agent Skills engine.
+
+    Skills are attached here (not in AmadeusService.__init__) so the service
+    stays constructible in isolation; a skill-engine failure disables skills
+    instead of preventing startup.
+    """
+    service = AmadeusService(**kwargs)  # type: ignore[arg-type]
+    settings = get_settings()
+    if settings.ENABLE_SKILLS:
+        try:
+            from src.app.services.skills import build_skill_engine
+
+            engine = build_skill_engine(
+                settings,
+                service.tool_registry,
+                graph=service.graph,
+                tool_executor=service.tool_executor,
+            )
+            service.attach_skill_engine(engine)
+            logger.info(
+                "Agent Skills ready: %d skill(s), %d runnable",
+                len(engine.registry.list()),
+                len(engine.registry.catalog()),
+            )
+        except Exception:
+            logger.exception("Agent Skills failed to initialise — skills disabled")
+    else:
+        logger.info("ENABLE_SKILLS disabled — Agent Skills off")
+    return service
 
 
 # =============================================================================
@@ -560,7 +601,7 @@ class Container(containers.DeclarativeContainer):
     )
 
     amadeus_service = providers.Singleton(
-        AmadeusService,
+        _build_amadeus_service,
         settings=settings,
         tool_registry=tool_registry,
         cache_service=cache_service,
@@ -577,6 +618,11 @@ class Container(containers.DeclarativeContainer):
 
 def get_amadeus_service() -> AmadeusService:
     return global_container.amadeus_service()
+
+
+def get_skill_engine() -> SkillEngine | None:
+    """The Agent Skills engine, or None when skills are disabled."""
+    return get_amadeus_service().skill_engine
 
 
 def get_tool_registry() -> ToolRegistry:

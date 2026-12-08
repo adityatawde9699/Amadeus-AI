@@ -1,0 +1,14 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: email_expert
+max_iterations: 2
+triggers:
+  - triage my inbox
+  - triage my email
+  - prioritize my email
+  - prioritise my email
+  - go through my inbox
+keywords: [email, inbox, triage, prioritize, unread, reply, drafts]
+capabilities: [email.read]
+tools: [read_unread_emails]

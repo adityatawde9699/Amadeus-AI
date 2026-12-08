@@ -7,6 +7,21 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [Unreleased] — 2026-12 Agent Skills
+
+### Added
+- **Agent Skills** ([agentskills.io](https://agentskills.io/specification) format). Skills are discovered, loaded, executed and composed on top of the existing LangGraph graph and ToolExecutor (no second agent loop or tool registry). See `docs/architecture/skill_architecture.md` and `wiki/Skills.md`.
+  - 12 core skills plus 3 vendored MIT skills (obra/superpowers, K-Dense-AI), pinned and unmodified.
+  - Capability grants: sensitive capabilities are never granted automatically. Per-skill tool allowlists are enforced in the expert's tool node.
+  - Workflow skills: deterministic tool pipelines that need no LLM.
+  - `/skill` commands (list, info, search, enable/disable, grant/revoke, run, install/approve/reject, update, remove, history, status, reload), with Telegram inline buttons.
+  - Installer: hardened git fetch at a pinned commit, then quarantine, validation, an advisory security scan and a license check. Nothing is installed or enabled without user approval, and nothing downloaded is ever executed.
+  - Run history: `skill_executions` table (migration `b7c8d9e0f1a2`), Prometheus `amadeus_skill_runs_total` and `amadeus_skill_duration_seconds`.
+  - `evals/skills_eval.py`: selection precision/recall, false activations, context overhead, enforcement.
+
+### Fixed
+- Telegram: `/research` was filtered out before reaching the command router. It is now registered together with `/skill`.
+
 ## [Unreleased] — 2026-11 audit remediation
 
 ### Security

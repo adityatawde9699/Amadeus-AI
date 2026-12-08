@@ -75,6 +75,14 @@ class AmadeusState(TypedDict, total=False):
     # news, email, MCP, ...) has run in this task. Taint gate: afterwards every
     # state-changing tool needs explicit human approval.
     untrusted_context: bool
+    # Skills. When ``active_skill`` is set this run executes one skill step:
+    # the expert may only call ``skill_tools`` (already filtered to the user's
+    # grants), sees ``skill_block`` (fenced instructions) and ``skill_prior``
+    # (earlier pipeline results, rendered as untrusted data).
+    active_skill: str
+    skill_tools: list[str]
+    skill_block: str
+    skill_prior: list[str]
 
 
 # =============================================================================

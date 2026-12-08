@@ -1,0 +1,17 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: produce
+expert: generalist
+max_iterations: 1
+triggers:
+  - prepare a report
+  - write a report
+  - generate a report
+  - draft a report
+  - write up the findings
+  - make a report
+keywords: [report, write-up, brief, summary, findings, document]
+capabilities: []
+tools: []
+validation:
+  min_chars: 200

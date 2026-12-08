@@ -189,6 +189,10 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
         routing_intent: str = "conversational",
         routing_target: str = "",
         allow_orchestration: bool | None = None,
+        skill_step: dict[str, Any] | None = None,
+        prior_results: list[str] | None = None,
+        thread_id: str | None = None,
+        untrusted_context: bool = False,
     ) -> AgentResult:
         """
         Execute a task through the MoE LangGraph agent.
@@ -204,8 +208,16 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
             routing_target: Expert name or tool name from semantic router.
             allow_orchestration: Force multi-expert orchestration on/off. When
                 None, derived from the host capability tier (Lite = off).
+            skill_step: Run one skill step (set by SkillRuntime): ``name``,
+                ``tools`` (granted allowlist), ``block`` (fenced instructions),
+                ``expert`` and ``max_iterations``. Disables decomposition.
+            prior_results: Outputs of earlier skill steps, shown as untrusted data.
+            thread_id: Checkpoint thread (defaults to the session id). Skill
+                steps use their own thread so pipeline steps do not share state.
+            untrusted_context: Start with the taint gate already armed (an
+                earlier step consumed external or third-party content).
         """
-        thread_id = context.session_id or str(uuid.uuid4())
+        thread_id = thread_id or context.session_id or str(uuid.uuid4())
         max_iter = max_iterations or self.default_max_iterations
 
         # Resolve orchestration budget from the hardware capability tier.
@@ -248,8 +260,24 @@ class AmadeusGraph(OrchestrationNodes, ExpertNodes):
             "allow_orchestration": bool(allow_orchestration),
             "max_sub_agents": max_sub_agents,
             "allow_hitl": allow_hitl,
-            "untrusted_context": False,
+            "untrusted_context": bool(untrusted_context),
+            "active_skill": "",
+            "skill_tools": [],
+            "skill_block": "",
+            "skill_prior": list(prior_results or []),
         }
+        if skill_step:
+            initial_state.update(
+                {
+                    "active_skill": str(skill_step["name"]),
+                    "skill_tools": list(skill_step.get("tools", [])),
+                    "skill_block": str(skill_step.get("block", "")),
+                    "routing_intent": "skill",
+                    "routing_target": str(skill_step.get("expert", "generalist")),
+                    "allow_orchestration": False,
+                    "max_iterations": int(skill_step.get("max_iterations", max_iter)),
+                }
+            )
 
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
 

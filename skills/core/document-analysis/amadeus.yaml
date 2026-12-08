@@ -1,0 +1,20 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: filesystem_expert
+max_iterations: 4
+triggers:
+  - analyze the document
+  - analyse the document
+  - analyze this document
+  - analyze the pdf
+  - analyze this pdf
+  - extract the key findings
+  - extract important findings
+  - review this document
+  - document analysis
+keywords: [document, pdf, file, report, paper, findings, extract, analyze, contract]
+capabilities: [filesystem.read]
+tools: [fs_read_file, fs_search_files, fs_list_directory]
+validation:
+  min_chars: 80

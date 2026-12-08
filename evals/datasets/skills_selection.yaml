@@ -1,0 +1,48 @@
+# Skill-selection eval. Hand-written; phrasing deliberately varies from the
+# trigger lists in skills/*/amadeus.yaml (some cases use no trigger phrase at
+# all, and are expected to be hard for a lexical matcher). Do not tune triggers
+# to this file without adding new held-out cases.
+#
+# expect: the set of skills that should run ([] = none; normal routing).
+positive:
+  # --- the seven end-to-end scenarios -----------------------------------
+  - query: Research the latest developments in autonomous robotics and prepare a report
+    expect: [web-research, report-writing]
+  - query: Analyze this PDF and extract the key findings
+    expect: [document-analysis]
+  - query: Review this code and identify bugs
+    expect: [code-review]
+  - query: Summarize this meeting transcript and list the action items
+    expect: [summarization]
+  - query: Plan a complex multi-step task for migrating our database
+    expect: [task-planning]
+  - query: Analyze this CSV dataset and generate visualizations
+    expect: [data-analysis]
+  - query: Compare research papers on diffusion transformers
+    expect: [academic-research]
+  # --- paraphrases (trigger present, different surrounding words) --------
+  - query: can you fact check the claim that octopuses have three hearts
+    expect: [fact-checking]
+  - query: run diagnostics on this machine, it feels slow
+    expect: [system-diagnostics]
+  - query: please triage my inbox and tell me what is urgent
+    expect: [email-triage]
+  - query: gather information on solid state batteries with sources
+    expect: [web-research]
+  - query: write an executive summary of the attached notes
+    expect: [summarization]
+  - query: do a literature review on retrieval augmented generation
+    expect: [academic-research]
+  - query: use the systematic-debugging skill, my test is failing intermittently
+    expect: [systematic-debugging]
+  - query: how strong is the evidence that intermittent fasting extends lifespan
+    expect: [scientific-critical-thinking]
+  - query: find the root cause of this segfault in the parser
+    expect: [systematic-debugging]
+  # --- no trigger phrase (lexical matcher is expected to miss some) ------
+  - query: what do recent studies say about microplastics in drinking water, cite them
+    expect: [web-research]
+  - query: look over my python module and point out anything that could break
+    expect: [code-review]
+  - query: tl;dr this article for me
+    expect: [summarization]

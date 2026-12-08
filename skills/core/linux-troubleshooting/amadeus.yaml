@@ -1,0 +1,13 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+max_iterations: 6
+auto_activate: false
+triggers:
+  - troubleshoot linux
+  - troubleshoot docker
+  - docker container is
+keywords: [linux, docker, systemd, service, container, logs, network, troubleshoot]
+capabilities: [shell.execute, system.monitor]
+tools: [terminal_cmd, get_disk_usage, get_memory_usage]

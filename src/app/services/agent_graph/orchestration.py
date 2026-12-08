@@ -52,6 +52,10 @@ class OrchestrationNodes(ActionHelpers, GraphBase):
             "root_task": task,
         }
 
+        # A skill step was already planned by the SkillRuntime: never re-decompose.
+        if state.get("active_skill"):
+            return passthrough
+
         if not allow or max_sub_agents < 2 or not self.llm_generate:
             return passthrough
 
@@ -146,6 +150,23 @@ Respond with JSON only:
         routing_intent = state.get("routing_intent", "conversational")
         routing_target = state.get("routing_target", "")
         task = state.get("task", "")
+
+        # ── Skill step: the skill names its expert persona; tools come from
+        # the skill (``skill_tools``), not from the expert's categories. ──
+        if state.get("active_skill"):
+            expert_name = state.get("routing_target") or "generalist"
+            if expert_name not in self._profiles:
+                expert_name = "generalist"
+            logger.info(
+                "Skill step '%s' → Expert: %s (%d tool(s))",
+                state["active_skill"],
+                expert_name,
+                len(state.get("skill_tools", [])),
+            )
+            return {
+                "active_expert": expert_name,
+                "max_iterations": state.get("max_iterations", self.default_max_iterations),
+            }
 
         # ── Orchestrated path: activate the expert for the current step ──
         if state.get("orchestrated") and state.get("plan_steps"):

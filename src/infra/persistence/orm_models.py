@@ -668,3 +668,27 @@ class ConversationSummaryORM(Base):
 
     def __repr__(self) -> str:
         return f"<ConversationSummary(id={self.id}, msgs={self.messages_summarized})>"
+
+
+class SkillExecutionORM(Base):
+    """One skill run (possibly several composed skills) — observability record.
+
+    Stores only what is needed to audit a run: skill names, selection reason,
+    tool *names*, timings, validation and permission events. Tool arguments
+    and full user input are never stored; ``task_preview`` is truncated and
+    redacted.
+    """
+
+    __tablename__ = "skill_executions"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(String(36), unique=True, index=True)
+    session_id: Mapped[str] = mapped_column(String(128), index=True)
+    skills: Mapped[str] = mapped_column(String(512))
+    status: Mapped[str] = mapped_column(String(32), index=True)
+    selection: Mapped[str] = mapped_column(String(16))
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+
+    __table_args__ = (Index("idx_skill_exec_session_created", "session_id", "created_at"),)

@@ -1,0 +1,18 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: gather
+expert: research_expert
+max_iterations: 5
+triggers:
+  - find sources
+  - with sources
+  - research the latest
+  - latest developments in
+  - compare sources
+  - gather information on
+keywords: [research, sources, web, investigate, latest, developments, compare, cite]
+capabilities: [web.search, web.fetch]
+tools: [web_search, fetch_webpage_content, wikipedia_search]
+validation:
+  min_chars: 120
+  must_include: ["http"]

@@ -1,0 +1,18 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: gather
+expert: research_expert
+max_iterations: 5
+triggers:
+  - research papers
+  - academic papers
+  - scientific papers
+  - literature search
+  - literature review
+  - compare papers
+  - state of the art in
+keywords: [papers, arxiv, academic, scholarly, literature, scientific, study, studies, citation]
+capabilities: [web.search, web.fetch]
+tools: [fetch_webpage_content, web_search]
+validation:
+  min_chars: 150

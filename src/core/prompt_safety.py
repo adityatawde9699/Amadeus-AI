@@ -45,7 +45,7 @@ _CONTROL_TOKEN_RE = re.compile(
     | \[/?INST\]                              # Llama-2 / Mistral
     | <</?SYS>>                               # Llama-2 system block
     | </?\s*(?:think|thinking)\s*>            # reasoning tags
-    | </?\s*(?:untrusted_data|user_task)\b[^>]*>   # forged / closed fences
+    | </?\s*(?:untrusted_data|user_task|skill_instructions)\b[^>]*>   # forged / closed fences
     | </?s>                                   # BOS / EOS
     """,
     re.IGNORECASE | re.VERBOSE,

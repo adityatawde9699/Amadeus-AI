@@ -1,0 +1,45 @@
+# Known third-party skills that suit Amadeus, offered by `/skill search`.
+# Listing here is NOT trust: every install still fetches a pinned commit, runs
+# validation + the security scan, and needs the user's approval. Licenses were
+# checked on 2026-12-09; re-check before relying on them.
+skills:
+  - name: writing-plans
+    source: obra/superpowers/skills/writing-plans@22f0b463e7a5e579904dd6211a520321035526f7
+    license: MIT
+    description: Write a detailed implementation plan before touching code.
+    tags: [planning, software, implementation]
+  - name: verification-before-completion
+    source: obra/superpowers/skills/verification-before-completion@22f0b463e7a5e579904dd6211a520321035526f7
+    license: MIT
+    description: Require evidence (commands run, output checked) before claiming work is done.
+    tags: [testing, verification, software]
+  - name: brainstorming
+    source: obra/superpowers/skills/brainstorming@22f0b463e7a5e579904dd6211a520321035526f7
+    license: MIT
+    description: Turn a rough idea into a design through structured questions.
+    tags: [design, ideas, planning]
+  - name: diagnosing-bugs
+    source: mattpocock/skills/skills/engineering/diagnosing-bugs@9169c92c5e536f285f006f878095963b4afc675e
+    license: MIT
+    description: Diagnosis loop for hard bugs and performance regressions.
+    tags: [debugging, bugs, performance]
+  - name: huggingface-papers
+    source: huggingface/skills/skills/huggingface-papers@8ab9f63527603e0422cbc81aa275a1c11dcffa64
+    license: Apache-2.0
+    description: Read Hugging Face / arXiv paper pages and paper metadata.
+    tags: [papers, research, arxiv, ml, ai]
+  - name: literature-review
+    source: K-Dense-AI/scientific-agent-skills/skills/literature-review@06ce43d059369d7e1d7c3dad9f9df57c120f9368
+    license: MIT
+    description: Systematic literature reviews across PubMed, arXiv and Semantic Scholar (scripts need Python packages; not run by Amadeus).
+    tags: [literature, science, research, review]
+  - name: statistical-analysis
+    source: K-Dense-AI/scientific-agent-skills/skills/statistical-analysis@06ce43d059369d7e1d7c3dad9f9df57c120f9368
+    license: MIT
+    description: Choose and interpret statistical tests.
+    tags: [statistics, data, analysis, science]
+  - name: hypothesis-generation
+    source: K-Dense-AI/scientific-agent-skills/skills/hypothesis-generation@06ce43d059369d7e1d7c3dad9f9df57c120f9368
+    license: MIT
+    description: Generate testable scientific hypotheses from observations.
+    tags: [science, discovery, hypothesis]

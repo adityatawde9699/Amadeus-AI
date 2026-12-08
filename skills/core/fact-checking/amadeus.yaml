@@ -1,0 +1,19 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: research_expert
+max_iterations: 5
+triggers:
+  - fact check
+  - fact-check
+  - is it true that
+  - verify the claim
+  - verify this claim
+  - check this claim
+  - how reliable is
+  - is this source
+keywords: [verify, claim, true, false, credibility, source, reliable, misinformation]
+capabilities: [web.search, web.fetch]
+tools: [web_search, fetch_webpage_content]
+validation:
+  min_chars: 60
