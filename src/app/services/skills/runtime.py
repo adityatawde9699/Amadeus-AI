@@ -480,6 +480,11 @@ class SkillRuntime:
                     joined[-_OBSERVATION_CHARS:], source="tool", max_chars=_OBSERVATION_CHARS
                 )
             )
+        if observations or prior:
+            parts.append(
+                "Cite a URL only if it appears verbatim in the results above; never build, "
+                "shorten or guess a link. If a source has no URL there, name it without one."
+            )
         parts.append("Task:\n" + wrap_user_task(task))
         if problems:
             parts.append(

@@ -10,7 +10,11 @@ skills written for other agents can be installed too, after review.
 Skills activate in two ways:
 
 - **Automatically**, when your message contains one of a built-in or vendored
-  skill's trigger phrases. For example, *"Research the latest developments in
+  skill's trigger phrases or, failing that, when a small local classifier
+  (MiniLM, the same model the intent router uses) is confident your request
+  means what one skill does ("dig into e-scooter rules and back it up with
+  links" → web-research). It is tuned to stay quiet when unsure: on held-out
+  phrasings it catches 44% of skill requests with no false activations. For example, *"Research the latest developments in
   robotics and prepare a report"* runs `web-research`, then `report-writing`.
   Everyday requests ("open chrome", "what's the weather") never start a skill.
 - **By name**, for example *"use the code-review skill on src/app"*, or
@@ -86,6 +90,9 @@ capabilities: [tasks.write]       # what it may do; see below
 tools: [add_task]                 # which registered tools it may call
 max_iterations: 3
 require_tools: false       # true: the model must call a tool before answering
+examples:                   # natural requests, for meaning-based matching
+  - turn this meeting transcript into decisions and owners
+  - who agreed to do what in this call
 validation: {min_chars: 80, must_include: ["—"]}
 prompt_sections: [Meeting notes]  # sections to keep when trimming to budget
 ```

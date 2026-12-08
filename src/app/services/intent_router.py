@@ -258,6 +258,16 @@ class IntentRouter:
             logger.debug("IntentRouter: could not write cache: %s", exc)
         return vectors
 
+    def embedder(self) -> Any:
+        """The sentence embedder, loaded on first use and shared (one copy).
+
+        Other LLM-free components (the skill matcher) reuse it rather than
+        loading a second model. Raises if no embedder can be loaded.
+        """
+        if self._embedder is None:
+            self._embedder = load_embedder(self._model_dir)
+        return self._embedder
+
     def build(self) -> None:
         """Load the embedder and train both heads. Never raises."""
         try:

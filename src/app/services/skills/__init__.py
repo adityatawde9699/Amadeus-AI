@@ -21,7 +21,7 @@ import logging
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from src.app.services.skills.commands import CommandReply, SkillCommandService
 from src.app.services.skills.discovery import SkillMatcher
@@ -36,6 +36,8 @@ from src.infra.skills.state_store import SkillStateStore
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from src.app.services.agent_loop import AmadeusGraph
     from src.app.services.tool_registry import ToolRegistry
     from src.core.config import Settings
@@ -94,6 +96,7 @@ def build_skill_engine(
     *,
     graph: AmadeusGraph | None,
     tool_executor: ToolExecutor,
+    embedder_provider: Callable[[], Any] | None = None,
 ) -> SkillEngine:
     data_dir = settings.skills_data_dir
     (data_dir / "custom").mkdir(parents=True, exist_ok=True)
@@ -108,6 +111,17 @@ def build_skill_engine(
         max_skills=settings.SKILLS_MAX_PER_TASK,
         allow_community_auto=settings.SKILLS_AUTO_ACTIVATE_COMMUNITY,
     )
+    if settings.SKILLS_SEMANTIC_MATCHING and embedder_provider is not None:
+        from src.app.services.skills.semantic import (
+            SemanticSkillIndex,
+            routing_background_phrases,
+        )
+
+        matcher.semantic = SemanticSkillIndex(
+            embedder_provider,
+            routing_background_phrases,
+            min_probability=settings.SKILLS_SEMANTIC_MIN_PROBABILITY,
+        )
     loader = SkillLoader(default_budget=settings.SKILLS_INSTRUCTION_BUDGET_CHARS)
     recorder = SkillExecutionRecorder()
     runtime = SkillRuntime(

@@ -13,3 +13,10 @@ triggers:
 keywords: [email, inbox, triage, prioritize, unread, reply, drafts]
 capabilities: [email.read]
 tools: [read_unread_emails]
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - sort my unread emails by what needs attention first
+  - which messages in my mailbox are urgent
+  - sift through my email and tell me what I can ignore
+  - go over my unread mail and flag anything important
+  - prioritise my inbox and draft quick replies for the urgent ones

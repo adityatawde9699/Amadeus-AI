@@ -3,9 +3,9 @@
   "invalid": {},
   "selection": {
     "cases": 19,
-    "exact_set_accuracy": 0.7894736842105263,
+    "exact_set_accuracy": 0.8947368421052632,
     "precision": 1.0,
-    "recall": 0.8,
+    "recall": 0.9,
     "misses": [
       {
         "query": "please triage my inbox and tell me what is urgent",
@@ -24,31 +24,40 @@
         "got": [],
         "ok": false,
         "explicit": false
-      },
-      {
-        "query": "look over my python module and point out anything that could break",
-        "expect": [
-          "code-review"
-        ],
-        "got": [],
-        "ok": false,
-        "explicit": false
-      },
-      {
-        "query": "tl;dr this article for me",
-        "expect": [
-          "summarization"
-        ],
-        "got": [],
-        "ok": false,
-        "explicit": false
       }
     ]
   },
+  "heldout": {
+    "lexical": {
+      "cases": 25,
+      "exact_set_accuracy": 0.04,
+      "precision": 1.0,
+      "recall": 0.04,
+      "wrong_skill": [],
+      "negatives": 35,
+      "false_activations": []
+    },
+    "production": {
+      "cases": 25,
+      "exact_set_accuracy": 0.44,
+      "precision": 1.0,
+      "recall": 0.44,
+      "wrong_skill": [],
+      "negatives": 35,
+      "false_activations": []
+    }
+  },
   "false_activation": {
     "queries": 70,
-    "rate": 0.0,
-    "activations": []
+    "rate": 0.014285714285714285,
+    "activations": [
+      {
+        "query": "put together a word doc summarizing the quarterly results",
+        "skills": [
+          "report-writing"
+        ]
+      }
+    ]
   },
   "context": {
     "max_prompt_chars": 2455,
@@ -147,8 +156,8 @@
     ]
   },
   "latency_ms": {
-    "median": 0.047453000661334954,
-    "p95": 0.05973399856884498
+    "median": 0.9821589992498048,
+    "p95": 1.2273949996597366
   },
   "enforcement": {
     "skills": 15,

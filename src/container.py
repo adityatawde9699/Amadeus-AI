@@ -524,6 +524,8 @@ def _build_amadeus_service(**kwargs: object) -> AmadeusService:
                 service.tool_registry,
                 graph=service.graph,
                 tool_executor=service.tool_executor,
+                # Share the IntentRouter's MiniLM instead of loading a second copy.
+                embedder_provider=service._intent_router.embedder,
             )
             service.attach_skill_engine(engine)
             logger.info(

@@ -46,6 +46,9 @@ MAX_NAME = 64
 MAX_DESCRIPTION = 1024
 MAX_COMPATIBILITY = 500
 MAX_TRIGGERS = 16
+MAX_EXAMPLES = 24
+MIN_EXAMPLE_CHARS = 12
+MAX_EXAMPLE_CHARS = 200
 MIN_TRIGGER_CHARS = 6
 MAX_WORKFLOW_STEPS = 12
 
@@ -247,6 +250,7 @@ def load_manifest(
         prompt_sections=tuple(sidecar.get("prompt_sections", ())),
         auto_activate=sidecar.get("auto_activate", True),
         require_tools=sidecar.get("require_tools", False),
+        examples=tuple(sidecar.get("examples", ())),
         has_sidecar=bool(sidecar.get("_present")),
         content_hash=content_hash(skill_dir) if compute_hash else "",
         body_chars=len(body),
@@ -365,6 +369,7 @@ def _load_sidecar(
         "prompt_sections",
         "auto_activate",
         "require_tools",
+        "examples",
         "upstream",
     }
     for key in raw:
@@ -392,6 +397,15 @@ def _load_sidecar(
             )
     out["triggers"] = [t.lower() for t in triggers]
     out["keywords"] = [k.lower() for k in _str_list(raw.get("keywords"), "keywords", errors)]
+    if isinstance(raw.get("examples"), str):
+        errors.append("amadeus.yaml 'examples' must be a list of strings")
+    examples = _str_list(raw.get("examples"), "examples", errors, limit=MAX_EXAMPLES)
+    for example in examples:
+        if not MIN_EXAMPLE_CHARS <= len(example) <= MAX_EXAMPLE_CHARS:
+            errors.append(
+                f"example {example[:40]!r} must be {MIN_EXAMPLE_CHARS}-{MAX_EXAMPLE_CHARS} chars"
+            )
+    out["examples"] = examples
 
     caps = _str_list(raw.get("capabilities"), "capabilities", errors, limit=len(CAPABILITIES))
     for cap in caps:

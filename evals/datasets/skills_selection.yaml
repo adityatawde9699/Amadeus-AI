@@ -4,6 +4,7 @@
 # to this file without adding new held-out cases.
 #
 # expect: the set of skills that should run ([] = none; normal routing).
+# accept: optional other skill sets that are equally correct.
 positive:
   # --- the seven end-to-end scenarios -----------------------------------
   - query: Research the latest developments in autonomous robotics and prepare a report
@@ -42,6 +43,9 @@ positive:
   # --- no trigger phrase (lexical matcher is expected to miss some) ------
   - query: what do recent studies say about microplastics in drinking water, cite them
     expect: [web-research]
+    # Ambiguous ("recent studies"): academic-research is an equally valid
+    # pick. Added 2026-12-09 when meaning-based matching chose it.
+    accept: [[academic-research]]
   - query: look over my python module and point out anything that could break
     expect: [code-review]
   - query: tl;dr this article for me

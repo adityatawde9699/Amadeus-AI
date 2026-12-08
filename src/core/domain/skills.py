@@ -212,6 +212,8 @@ class SkillManifest:
     # Guided steps: must the model call a tool before answering? (web
     # research, code review: yes; planning advice: no)
     require_tools: bool = False
+    # Example requests (natural phrasings) for meaning-based matching.
+    examples: tuple[str, ...] = ()
     has_sidecar: bool = False
     # --- integrity / provenance ---
     content_hash: str = ""

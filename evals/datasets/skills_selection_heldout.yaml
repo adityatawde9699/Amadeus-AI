@@ -1,0 +1,98 @@
+# BURNED held-out set #1 (2026-12-09): used once to score the nearest-neighbour
+# semantic matcher (0% recall, see evals/results/skills.md), and is now a
+# TUNING set. The current held-out set is skills_selection_heldout2.yaml.
+#
+# Originally written BEFORE semantic matching was implemented or tuned. Never tune thresholds, examples or triggers on
+# this file; tune on skills_selection.yaml + routing negatives instead, then
+# report here once. Phrasings deliberately avoid the skills' trigger phrases.
+#
+# Labelling rule: a skill should run when the request needs the multi-step
+# procedure that skill encodes. A request one tool answers directly
+# ("search X", "what's on my task list") belongs to normal routing: [].
+positive:
+  - query: what are researchers saying lately about room-temperature superconductors, and where did you read it
+    expect: [web-research]
+  - query: dig into how cities are handling e-scooter regulation and back it up with links
+    expect: [web-research]
+  - query: what has happened with nuclear fusion startups this year, cite where it comes from
+    expect: [web-research]
+  - query: point me to scholarly work on curriculum learning for reinforcement learning
+    expect: [academic-research]
+  - query: what do peer-reviewed studies say about sparse mixture-of-experts models
+    expect: [academic-research]
+  - query: someone told me lightning never strikes the same place twice, is that accurate
+    expect: [fact-checking]
+  - query: my uncle claims vaccines contain microchips, can you verify that
+    expect: [fact-checking]
+  - query: put together a write-up of these quarterly numbers for my manager
+    expect: [report-writing]
+  - query: turn my notes on the vendor evaluation into a structured document with recommendations
+    expect: [report-writing]
+  - query: go through the contract in ~/docs/lease.txt and pull out anything I should worry about
+    expect: [document-analysis]
+  - query: read the whitepaper at ~/papers/proposal.md and tell me its main claims
+    expect: [document-analysis]
+  - query: boil this email thread down to the essentials
+    expect: [summarization]
+  - query: condense these lecture notes into a few bullet points
+    expect: [summarization]
+  - query: help me organize the steps for launching my podcast
+    expect: [task-planning]
+  - query: how should I sequence the work for renovating my kitchen
+    expect: [task-planning]
+  - query: which emails in my inbox need a reply today
+    expect: [email-triage]
+  - query: check my python file src/app.py for mistakes before I merge it
+    expect: [code-review]
+  - query: is there anything wrong with the error handling in my flask routes file
+    expect: [code-review]
+  - query: look at sales.csv and tell me which region is growing fastest
+    expect: [data-analysis]
+  - query: crunch the numbers in experiment_results.csv and show me the trend
+    expect: [data-analysis]
+  - query: give my computer a checkup, it's been acting weird
+    expect: [system-diagnostics]
+  - query: my segfault only happens in release builds, help me track down why
+    expect: [systematic-debugging]
+  - query: this function returns the wrong total sometimes and I can't figure out why
+    expect: [systematic-debugging]
+  - query: a paper claims coffee prevents alzheimers, does the methodology hold up
+    expect: [scientific-critical-thinking]
+  - query: I want to build the parser by writing failing tests first, guide me
+    expect: [test-driven-development]
+negative:
+  - search for the best pizza near me
+  - what's on my task list
+  - add buy milk to my todo list
+  - remind me to call mom at 6pm
+  - what's the weather tomorrow in mumbai
+  - open spotify
+  - turn the volume down
+  - how much free disk space do I have
+  - what's my cpu usage right now
+  - read my latest email
+  - send an email to raj saying I'll be late
+  - what time is it in tokyo
+  - convert 50 usd to inr
+  - what's 15% of 2400
+  - tell me a joke
+  - who won the football match yesterday
+  - what's the bitcoin price
+  - show me the news headlines
+  - take a screenshot
+  - lock my computer
+  - list the files in my downloads folder
+  - create a folder called invoices
+  - who is the president of france
+  - define the word serendipity
+  - translate good morning to spanish
+  - play some lo-fi music
+  - set a timer for 25 minutes
+  - how are you today
+  - what can you do
+  - thanks, that's all
+  - start a pomodoro session
+  - what is the capital of australia
+  - how far is the moon
+  - open the readme file
+  - what's the wikipedia summary for alan turing

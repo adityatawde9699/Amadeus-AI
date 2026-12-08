@@ -17,3 +17,17 @@ tools: [web_search, fetch_webpage_content, wikipedia_search]
 validation:
   min_chars: 120
   must_include: ["http"]
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - what's new with electric aircraft, include the links you used
+  - look into the current state of lab-grown meat and cite your sources
+  - give me an overview of recent drought policy in california with references
+  - what's been going on with the James Webb telescope discoveries, with sources
+  - investigate how companies are using heat pumps in cold climates and link the articles
+  - research what experts currently say about intermittent fasting, with links
+  - what's the latest on the housing market, show me the articles
+  - pull together recent reporting on ocean plastic cleanup efforts
+  - find out what's happening with self-driving taxis and where you read it
+  - brief me on current events in renewable energy policy with citations
+  - what are analysts saying about remote work trends, link your sources
+  - compile recent coverage of the semiconductor shortage

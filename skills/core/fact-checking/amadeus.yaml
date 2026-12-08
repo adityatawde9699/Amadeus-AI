@@ -18,3 +18,16 @@ capabilities: [web.search, web.fetch]
 tools: [web_search, fetch_webpage_content]
 validation:
   min_chars: 60
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - is it really true that goldfish have a three second memory
+  - people keep saying we only use 10 percent of our brains, is that right
+  - verify whether napoleon was actually unusually short
+  - my friend says bulls get angry at the color red, true or false
+  - check if the claim that bats are blind holds up
+  - I read that cracking knuckles causes arthritis, is that correct
+  - someone on twitter said sharks don't get cancer, is that real
+  - is the story that we swallow spiders in our sleep a myth
+  - 'confirm or debunk: sugar makes kids hyperactive'
+  - a headline says chocolate helps you lose weight, can you check it
+  - is it accurate that the tongue has separate taste zones

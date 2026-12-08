@@ -45,6 +45,7 @@ What it lacked:
   app/services/skills/
      registry.py    precedence, status, grants, dependency resolution
      discovery.py   SkillMatcher (lexical, LLM-free)
+     semantic.py    meaning-based classifier (MiniLM, shared with IntentRouter)
      loader.py      budgeted, cached, fenced instructions; contained reference reads
      permissions.py tool → capability map; effective tool allowlist
      runtime.py     SkillRuntime: resolve → permission check → run steps → validate → compose
@@ -64,7 +65,7 @@ What it lacked:
 | **No second agent loop.** Guided skills run one `AmadeusGraph.ainvoke` per step with `skill_step=`. | This keeps LangGraph, the checkpointer, the ToolExecutor, the policy engine, HITL and the metrics. The graph's orchestrator passes the request through, and the supervisor routes it to the skill's expert. |
 | **No second tool registry.** Skills name existing tools. | The allowlist is the skill's `tools` ∩ the tools whose capability is granted ∩ the registered tools. The expert's tool node rejects anything else. |
 | **The SKILL.md format is unchanged.** Amadeus-only fields go in a sidecar file, `amadeus.yaml`. | Upstream skills stay byte-for-byte. A skill without a sidecar is instruction-only, and its tools are never inferred from text. |
-| **Discovery is lexical, and trigger-gated for auto-activation.** | It needs no extra model call, takes about 0.05 ms per query, and is predictable. Keyword overlap alone never activates a skill. |
+| **Discovery: triggers first, then a meaning-based classifier.** Lexical, trigger-gated matching (~0.05 ms) runs first. If it finds nothing, a softmax over MiniLM embeddings chooses between skills and a `none` class trained on the intent router's everyday phrases. It reuses the router's embedder, about 1 ms per message, with no LLM call. | Predictable and cheap. The classifier was chosen over cosine thresholds because thresholds scored 0% on held-out phrasings; the classifier scored 44% recall, 100% precision, 0 false activations (`evals/results/skills.md`). |
 | **Instruction budget defaults to 2,400 characters** and uses `prompt_sections` to pick sections. | The local model's context is 4,096 tokens. Section-aware trimming keeps whole sections in document order. |
 | **Act, then write.** Guided steps use the graph for tools and one plain-text call for the answer. | Measured on real 3-4B models (`evals/results/skills-live.md`). |
 | **Workflow mode** runs deterministic tool steps from YAML, with no LLM. | Diagnostics-style skills then work with no model loaded and give the same output every run. |

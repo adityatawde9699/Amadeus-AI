@@ -18,3 +18,12 @@ upstream:
   path: skills/test-driven-development
   commit: 22f0b463e7a5e579904dd6211a520321035526f7
   license: MIT
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - walk me through building this feature test-first
+  - I want to write the unit tests before the implementation
+  - help me use red green refactor on my new module
+  - start with a failing test for the discount calculation
+  - develop the validation function using tdd
+  - write tests first, then the minimal code to pass them
+  - guide me through test driven development for a stack class

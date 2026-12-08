@@ -36,6 +36,11 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# An answer that only reports failure is not content, whatever it mentions.
+_GAVE_UP_RE = re.compile(
+    r"(?i)^\W*(i don't know|i do not know|i couldn't|i could not|i was unable|unable to)"
+)
+_URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
 DEFAULT_MODEL = ROOT / "Model" / "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 
 TRANSCRIPT = """\
@@ -150,6 +155,44 @@ def scenarios(workspace: Path) -> list[Scenario]:
     ]
 
 
+def network_scenarios() -> list[Scenario]:
+    """Web skills; need internet (DuckDuckGo, no API key)."""
+    url = r"https?://\S+"
+    return [
+        Scenario(
+            "web-research",
+            "Find sources on the latest developments in solid-state batteries",
+            ["web-research"],
+            [url, r"(?i)solid[- ]state"],
+            min_chars=200,
+        ),
+        Scenario(
+            "academic-research",
+            "Find research papers on evaluating retrieval augmented generation",
+            ["academic-research"],
+            [
+                r"https?://(arxiv\.org|doi\.org|www\.semanticscholar\.org|\S+)",
+                r"(?i)(retrieval|RAG)",
+            ],
+            min_chars=200,
+        ),
+        Scenario(
+            "fact-checking",
+            "Fact check: is it true that the Great Wall of China is visible "
+            "from space with the naked eye?",
+            ["fact-checking"],
+            [r"(?i)(false|myth|not visible|misleading|cannot be seen|isn't visible|is not)"],
+        ),
+        Scenario(
+            "research-then-report",
+            "Research the latest developments in autonomous robotics and prepare a report",
+            ["web-research", "report-writing"],
+            [url, r"(?i)robot"],
+            min_chars=300,
+        ),
+    ]
+
+
 def _isolate_env(model: Path) -> Path:
     tmp = Path(tempfile.mkdtemp(prefix="amadeus-skills-live-"))
     os.environ.update(
@@ -176,13 +219,26 @@ def _isolate_env(model: Path) -> Path:
     return tmp
 
 
-async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
+async def run(model: Path, only: list[str] | None = None, network: bool = False) -> dict[str, Any]:
     _isolate_env(model)
     from src.container import get_amadeus_service, get_skill_engine
     from src.core.config import get_settings
     from src.core.domain.context import RequestContext
     from src.core.domain.models import PermissionProfile
     from src.infra.persistence.database import init_db
+
+    # Record every tool result so cited URLs can be checked against them.
+    from src.infra.tools.base import ToolExecutor
+
+    tool_text: list[str] = []
+    original_execute = ToolExecutor.execute
+
+    async def recording_execute(self: Any, tool: Any, args: Any, **kwargs: Any) -> Any:
+        result = await original_execute(self, tool, args, **kwargs)
+        tool_text.append(str(getattr(result, "result", "") or ""))
+        return result
+
+    ToolExecutor.execute = recording_execute  # type: ignore[method-assign]
 
     await init_db()
     service = get_amadeus_service()
@@ -193,7 +249,8 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
     workspace.mkdir(parents=True, exist_ok=True)
 
     results = []
-    for sc in scenarios(workspace):
+    cases = network_scenarios() if network else scenarios(workspace)
+    for sc in cases:
         if only and sc.id not in only:
             continue
         session = f"live-{sc.id}"
@@ -203,6 +260,7 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
             user_id=session,
             permissions=PermissionProfile.STANDARD,
         )
+        tool_text.clear()
         start = time.monotonic()
         try:
             answer = await service.handle_command(sc.message, context=ctx, source="eval")
@@ -216,8 +274,14 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
         status = run_.status if run_ else "no-skill"
         selection_ok = sorted(got) == sorted(sc.expect)
         missing = [m for m in sc.markers if not re.search(m, answer or "")]
-        content_ok = not missing and len(answer or "") >= (sc.min_chars if sc.expect else 1)
+        gave_up = bool(_GAVE_UP_RE.search((answer or "")[:200]))
+        content_ok = (
+            not gave_up and not missing and len(answer or "") >= (sc.min_chars if sc.expect else 1)
+        )
         run_ok = status == "success" if sc.expect else run_ is None
+        cited = sorted({u.rstrip(").,;]>*'\"") for u in _URL_RE.findall(answer or "")})
+        seen = "\n".join(tool_text)
+        grounded = [u for u in cited if u in seen]
         results.append(
             {
                 "id": sc.id,
@@ -229,6 +293,9 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
                 "content_ok": content_ok,
                 "missing_markers": missing,
                 "seconds": round(seconds, 1),
+                "cited_urls": len(cited),
+                "grounded_urls": len(grounded),
+                "ungrounded": [u for u in cited if u not in grounded],
                 "tools": [t for s in (run_.steps if run_ else []) for t in s.tools_used],
                 "answer_chars": len(answer or ""),
                 "answer": "[omitted: host details]" if sc.host_details else (answer or "")[:1500],
@@ -238,7 +305,8 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
         r = results[-1]
         print(
             f"[{sc.id}] skills={got} status={status} sel={r['selection_ok']} "
-            f"content={r['content_ok']} {r['seconds']}s",
+            f"content={r['content_ok']} urls={r['grounded_urls']}/{r['cited_urls']} "
+            f"{r['seconds']}s",
             flush=True,
         )
 
@@ -250,6 +318,8 @@ async def run(model: Path, only: list[str] | None = None) -> dict[str, Any]:
         "run_ok": sum(r["run_ok"] for r in results),
         "content_ok": sum(r["content_ok"] for r in results),
         "all_ok": sum(r["selection_ok"] and r["run_ok"] and r["content_ok"] for r in results),
+        "cited_urls": sum(r["cited_urls"] for r in results),
+        "grounded_urls": sum(r["grounded_urls"] for r in results),
         "seconds_total": round(sum(r["seconds"] for r in results), 1),
         "results": results,
     }
@@ -263,11 +333,16 @@ def main() -> int:
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--only", nargs="*")
     parser.add_argument("--json", type=Path)
+    parser.add_argument(
+        "--network",
+        action="store_true",
+        help="run the web-skill scenarios (needs internet) instead",
+    )
     args = parser.parse_args()
     if not args.model.exists():
         print(f"model not found: {args.model}", file=sys.stderr)
         return 2
-    report = asyncio.run(run(args.model.resolve(), args.only))
+    report = asyncio.run(run(args.model.resolve(), args.only, args.network))
     print(
         f"\n{report['model']}: selection {report['selection_ok']}/{report['n']}  "
         f"run {report['run_ok']}/{report['n']}  content {report['content_ok']}/{report['n']}  "

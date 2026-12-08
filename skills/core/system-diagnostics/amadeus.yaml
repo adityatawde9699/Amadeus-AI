@@ -43,3 +43,12 @@ output_template: |
   {steps.processes.output}
 validation:
   min_chars: 40
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - why is my laptop running so slowly, check everything
+  - is my machine healthy, check cpu memory and disk
+  - do a full health report of this pc
+  - something is wrong with my computer, run a complete check
+  - check if anything on my system is overloaded or failing
+  - inspect my computer's overall health and resource usage
+  - my pc keeps freezing, check all the vitals

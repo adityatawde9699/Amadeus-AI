@@ -158,6 +158,10 @@ class Settings(BaseSettings):
     SKILLS_AUTO_ACTIVATE_COMMUNITY: bool = False
     SKILLS_MIN_SCORE: float = Field(default=2.5, ge=0.0, le=100.0)
     SKILLS_MAX_PER_TASK: int = Field(default=3, ge=1, le=6)
+    # Meaning-based second stage (local MiniLM classifier) when no trigger
+    # phrase matched. Probability threshold tuned for ~0 false activations.
+    SKILLS_SEMANTIC_MATCHING: bool = True
+    SKILLS_SEMANTIC_MIN_PROBABILITY: float = Field(default=0.70, ge=0.3, le=0.99)
     # Characters of skill instructions per prompt (~600 tokens: fits a 4k context).
     SKILLS_INSTRUCTION_BUDGET_CHARS: int = Field(default=2400, ge=400, le=40000)
     SKILLS_ALLOW_INSTALL: bool = True

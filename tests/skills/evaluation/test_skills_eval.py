@@ -6,6 +6,8 @@ regressions, they do not claim quality the matcher doesn't have.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from evals.skills_eval import evaluate
@@ -22,9 +24,15 @@ SCENARIOS = {
 }
 
 
+_EMBED = Path(__file__).resolve().parents[3] / "Model" / "embed" / "all-MiniLM-L6-v2-onnx"
+SEMANTIC = (_EMBED / "model.onnx").exists()
+
+
 @pytest.fixture(scope="module")
 def report() -> dict:
-    return evaluate()
+    # The meaning-based stage needs the local MiniLM model; without it the
+    # production matcher is lexical-only, which these floors also cover.
+    return evaluate(semantic=SEMANTIC)
 
 
 def test_library_loads_cleanly(report: dict) -> None:
@@ -55,3 +63,14 @@ def test_context_overhead_fits_small_models(report: dict) -> None:
 
 def test_no_enforcement_violations(report: dict) -> None:
     assert report["enforcement"]["violations"] == []
+
+
+@pytest.mark.skipif(not SEMANTIC, reason="local MiniLM embedding model not installed")
+def test_heldout_semantic_floors(report: dict) -> None:
+    """Held-out set #2 (never tuned on): baseline 2026-12-09 was 44% recall,
+    100% precision, 0/35 false activations; lexical alone was 4%."""
+    lex, prod = report["heldout"]["lexical"], report["heldout"]["production"]
+    assert prod["recall"] >= 0.40
+    assert prod["recall"] > lex["recall"]
+    assert prod["precision"] >= 0.95
+    assert prod["false_activations"] == []

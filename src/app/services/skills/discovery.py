@@ -35,6 +35,7 @@ from src.core.domain.skills import SkillSelection, SkillSource
 
 if TYPE_CHECKING:
     from src.app.services.skills.registry import SkillRegistry
+    from src.app.services.skills.semantic import SemanticSkillIndex
     from src.core.domain.skills import SkillRecord
 
 
@@ -151,8 +152,11 @@ class SkillMatcher:
         min_score: float = 2.5,
         max_skills: int = 3,
         allow_community_auto: bool = False,
+        semantic: SemanticSkillIndex | None = None,
     ) -> None:
         self.registry = registry
+        # Optional meaning-based second stage (see semantic.py).
+        self.semantic = semantic
         self.min_score = min_score
         self.max_skills = max_skills
         self.allow_community_auto = allow_community_auto
@@ -234,9 +238,7 @@ class SkillMatcher:
         scores: dict[str, float] = {}
         for match in self.score(text):
             record = self.registry.get(match.name)
-            if record is None or not record.manifest.auto_activate:
-                continue
-            if record.manifest.source is SkillSource.COMMUNITY and not self.allow_community_auto:
+            if record is None or not self._may_auto_activate(record):
                 continue
             if match.score < self.min_score:
                 continue
@@ -246,8 +248,26 @@ class SkillMatcher:
             if len(chosen) >= self.max_skills:
                 break
         if not chosen:
-            return None
+            return self._semantic_select(text)
         return SkillSelection(tuple(chosen), reasons, scores)
+
+    def _may_auto_activate(self, record: SkillRecord) -> bool:
+        if not record.manifest.auto_activate:
+            return False
+        return record.manifest.source is not SkillSource.COMMUNITY or self.allow_community_auto
+
+    def _semantic_select(self, text: str) -> SkillSelection | None:
+        if self.semantic is None:
+            return None
+        eligible = [r.manifest for r in self.registry.catalog() if self._may_auto_activate(r)]
+        match = self.semantic.match(text, eligible)
+        if match is None:
+            return None
+        reason = (
+            f"meaning match p={match.probability:.2f} (next skill {match.runner_up:.2f}, "
+            f"everyday request {match.none_probability:.2f})"
+        )
+        return SkillSelection((match.name,), {match.name: reason}, {match.name: match.probability})
 
     def search(self, text: str, limit: int = 8) -> list[tuple[SkillRecord, float]]:
         """Rank *all* known skills for a search query (no trigger gate)."""

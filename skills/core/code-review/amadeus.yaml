@@ -17,3 +17,15 @@ capabilities: [filesystem.read]
 tools: [fs_list_directory, fs_search_files, fs_read_file, search_codebase]
 validation:
   min_chars: 80
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - look over utils.py and point out bugs or risky code
+  - audit the authentication module for security problems
+  - can you spot issues in the function I just wrote in models.py
+  - give feedback on the code quality of my parser module
+  - review handlers.py for edge cases I missed
+  - is my database access code in repository.py safe from sql injection
+  - critique the structure of the cli module in main.py
+  - find potential bugs in the payment code before release
+  - check config_loader.py for error handling problems
+  - go through my pull request changes in api.py and flag problems

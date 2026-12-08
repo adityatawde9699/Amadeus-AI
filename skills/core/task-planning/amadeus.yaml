@@ -20,3 +20,15 @@ capabilities: [tasks.read]
 tools: [list_tasks]
 validation:
   min_chars: 80
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - help me plan out moving to a new apartment next month
+  - what steps should I take to prepare for a job interview in two weeks
+  - lay out a roadmap for learning rust over the summer
+  - organize the work for organising a team offsite
+  - plan how to train for a half marathon in twelve weeks
+  - what's a sensible order of steps for writing my thesis
+  - break the website redesign into tasks with estimates
+  - create a schedule of steps for planning a wedding
+  - how do I approach migrating our app to a new cloud provider step by step
+  - outline the phases for starting a small vegetable garden

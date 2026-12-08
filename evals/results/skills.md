@@ -1,43 +1,61 @@
-# Skills eval - shipped library (baseline 2026-12-09)
+# Skills eval - shipped library (2026-12-09)
 
-`uv run python -m evals.skills_eval --json evals/results/skills.json`
+`uv run python -m evals.skills_eval --json evals/results/skills.json` (add `--lexical-only` for the trigger matcher alone)
 
-LLM-free and offline: it measures selection, cost and enforcement, not answer
-quality. These numbers are a **baseline**, not a claim of improvement.
-`tests/skills/evaluation/` sets floors at these values.
+LLM-free and offline: selection, cost and enforcement, not answer quality.
+`tests/skills/evaluation/` holds floors at these values. Live model runs:
+[`skills-live.md`](skills-live.md).
+
+## Selection
+
+Production matcher = lexical (explicit names, trigger phrases) and, when no
+trigger matches, the meaning-based classifier (`src/app/services/skills/semantic.py`).
+
+| Set | Matcher | Recall | Precision | False activations |
+|---|---|---|---|---|
+| **Held-out #2** (25 + 35, never tuned on) | lexical | 4% | 100% | 0/35 |
+| **Held-out #2** | **production** | **44%** | **100%** | **0/35** |
+| Dev set (19 cases + 70 routing negatives; tuned on) | production | 90% | 100% | 1/70 |
+
+The dev-set numbers are optimistic (thresholds were tuned on them). Quote the held-out row.
+
+### How the meaning-based stage was built (honest history)
+
+1. **Lexical only** (triggers): 0/25 on held-out set #1, whose phrasings avoid trigger words.
+2. **Nearest-neighbour cosine with thresholds**: tuned to 18/19 on the dev set,
+   then scored **0%** on held-out #1. Absolute MiniLM similarities for unseen
+   phrasings (0.24-0.57) sat below the tuned threshold, so it did not
+   generalise. Held-out #1 was then burned (moved to tuning).
+3. **Classifier**: softmax over skills plus a `none` class trained on the
+   IntentRouter's ~1,000 everyday-request phrases, about 10 examples per
+   skill. The threshold (p >= 0.70) is the centre of the plateau with 0
+   wrong-skill picks on dev + held-out #1. It was scored once on the new
+   held-out #2: **44% recall, 100% precision, 0/35 false activations**
+   (lexical alone: 4%).
+
+**The 80% recall target was not reached.** For 11 of the 14 held-out misses
+the correct skill *was* ranked first but below the threshold (p 0.26-0.68).
+Lowering the threshold to catch them causes false activations on the dev
+negatives (e.g. "which processes are hogging memory" → debugging at p=0.63).
+Remaining dev false activation at p=0.70: "put together a word doc
+summarizing the quarterly results" → report-writing (borderline: the user
+wants a .docx).
+
+## Other metrics
 
 | Metric | Value |
 |---|---|
 | Skills loaded / invalid | 15 / 0 |
-| Selection exact-set accuracy (19 cases) | 78.9% |
-| Selection precision (a skill chosen was right) | 100.0% |
-| Selection recall (an expected skill was chosen) | 80.0% |
-| False activation on everyday requests (70 held-out routing queries) | 0.0% |
-| Prompt overhead per step: median / max | 1208 / 2455 chars (~302 / ~613 tokens) |
-| Matcher latency: median / p95 | 0.050 / 0.064 ms |
-| Enforcement violations (tools exposed beyond grants, sensitive default grants) | 0 / 15 |
+| Prompt overhead per step: median / max | 1208 / 2455 chars |
+| Matcher latency (incl. one MiniLM embedding): median / p95 | 0.98 / 1.23 ms |
+| Enforcement violations | 0 / 15 |
 
-All 7 end-to-end scenarios select the right skills, including the two-skill
-research → report composition.
-
-## Misses
-
-| Query | Expected | Got |
-|---|---|---|
-| please triage my inbox and tell me what is urgent | email-triage | — |
-| what do recent studies say about microplastics in drinking water, cite them | web-research | — |
-| look over my python module and point out anything that could break | code-review | — |
-| tl;dr this article for me | summarization | — |
-
-- Three of these queries contain no trigger phrase. That is on purpose: the
-  matcher only auto-activates on a trigger, which trades recall for 0 false
-  activations.
-- `email-triage` misses because it is `unavailable` on this install: its tool
-  `read_unread_emails` only registers when email credentials are set.
+`email-triage` is unavailable on installs without email credentials, so it
+cannot be selected there (one dev-set miss).
 
 ## Per-skill prompt size
 
-| Skill | Raw SKILL.md body (chars) | Fenced block sent per step | Tokens |
+| Skill | Raw SKILL.md body (chars) | Fenced block per step | Tokens |
 |---|---|---|---|
 | academic-research | 1284 | 1391 | ~347 |
 | code-review | 1172 | 1273 | ~318 |
@@ -51,18 +69,6 @@ research → report composition.
 | summarization | 711 | 814 | ~203 |
 | system-diagnostics | 478 | 586 | ~146 |
 | systematic-debugging | 9365 | 2442 | ~610 |
-| task-planning | 896 | 999 | ~249 |
+| task-planning | 835 | 938 | ~234 |
 | test-driven-development | 9424 | 2455 | ~613 |
 | web-research | 1170 | 1272 | ~318 |
-
-The vendored skills are 6-14k characters upstream. `prompt_sections` plus the
-2,400-character budget cut them to whole sections, in document order.
-
-## Not measured here
-
-- Answer quality.
-- End-to-end latency with a model.
-
-Both depend on the model. Run the agent eval (`evals/agent_eval.py`) per model
-for tool-choice quality. The integration tests in `tests/skills/integration`
-check the execution path with a scripted model.

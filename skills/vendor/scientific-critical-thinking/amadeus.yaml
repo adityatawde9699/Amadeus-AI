@@ -21,3 +21,15 @@ upstream:
   path: skills/scientific-critical-thinking
   commit: 06ce43d059369d7e1d7c3dad9f9df57c120f9368
   license: MIT
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - is this study's conclusion justified by its data
+  - critique the methodology of this clinical trial
+  - how reliable is a survey with 40 self-selected participants
+  - does this research show causation or just correlation
+  - what are the weaknesses of this experiment's design
+  - assess the quality of evidence behind this health claim
+  - are there confounders this observational study ignored
+  - is a p-value of 0.049 with many tests meaningful here
+  - evaluate whether this meta-analysis supports its claims
+  - spot the statistical problems in this paper's analysis

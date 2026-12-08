@@ -22,3 +22,15 @@ upstream:
   path: skills/systematic-debugging
   commit: 22f0b463e7a5e579904dd6211a520321035526f7
   license: MIT
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - my test fails randomly and I don't know why
+  - this bug keeps coming back after every fix, help me find what's really wrong
+  - the api returns 500 errors under load, how do I investigate
+  - my script crashes with a KeyError only on some inputs
+  - memory usage keeps growing in my service, help me find the leak
+  - the output is off by one in some cases and I can't see why
+  - my docker container exits immediately, help me work out the reason
+  - the page loads blank in production but works locally
+  - help me investigate why requests time out intermittently
+  - values in my database get corrupted occasionally, where do I start
