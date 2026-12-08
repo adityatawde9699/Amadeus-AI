@@ -1,0 +1,101 @@
+# BURNED held-out set #3 (2026-12-09): scored once for classifier + LLM
+# confirmation (72% recall, 2 wrong, 2/35 false activations); use for tuning
+# only from now on. A new method needs a new held-out set.
+#
+# Originally written BEFORE the LLM confirmation step was built. Phrasings avoid trigger phrases, the skills' examples and the topics
+# of the earlier sets. Unavailable/manual-only skills (email-triage,
+# linux-troubleshooting) are not included.
+#
+# Labelling rule (same as #1/#2): a skill should run when the request needs the
+# multi-step procedure it encodes; a request one tool answers directly belongs
+# to normal routing: []. The negatives deliberately include near-misses that
+# sound like a skill but are a single action.
+positive:
+  - query: what's the state of play on high-speed rail projects in europe, with where you got it
+    expect: [web-research]
+  - query: round up recent reporting on antibiotic resistance and give me the links
+    expect: [web-research]
+  - query: bring me up to speed on the vertical farming industry, sourced
+    expect: [web-research]
+  - query: what published research exists on music therapy for dementia
+    expect: [academic-research]
+  - query: track down the main papers on contrastive learning for images
+    expect: [academic-research]
+  - query: my coworker insists that hair and nails keep growing after death, true?
+    expect: [fact-checking]
+  - query: is it true that you lose most of your body heat through your head
+    expect: [fact-checking]
+  - query: write a structured findings document from my usability test notes
+    expect: [report-writing]
+  - query: I need a polished write-up of the security audit results for management
+    expect: [report-writing]
+  - query: look through ~/docs/onboarding.md and tell me what a new hire must do in week one
+    expect: [document-analysis]
+  - query: what are the termination conditions in the file ~/contracts/nda.txt
+    expect: [document-analysis]
+  - query: cut this transcript down to what actually matters
+    expect: [summarization]
+  - query: give me the three most important points of the text I'm pasting
+    expect: [summarization]
+  - query: help me break preparing for the bar exam into a plan
+    expect: [task-planning]
+  - query: what should I do first, second and third to launch a newsletter
+    expect: [task-planning]
+  - query: go over worker.py and tell me about any race conditions or bugs
+    expect: [code-review]
+  - query: is the input validation in my signup form code solid
+    expect: [code-review]
+  - query: what trends do you see in the weekly numbers in traffic.csv
+    expect: [data-analysis]
+  - query: tell me which features in churn.csv relate most to customers leaving
+    expect: [data-analysis]
+  - query: my desktop has been unstable all week, check what's wrong with it overall
+    expect: [system-diagnostics]
+  - query: my cron job silently stops running after a day, help me figure out why
+    expect: [systematic-debugging]
+  - query: users report wrong totals in checkout but I can't reproduce it, where do I begin
+    expect: [systematic-debugging]
+  - query: a news story says people who drink wine live longer, how solid is that evidence
+    expect: [scientific-critical-thinking]
+  - query: does this study's small sample size undermine its conclusion
+    expect: [scientific-critical-thinking]
+  - query: I'd like to develop this date parser by starting from failing tests
+    expect: [test-driven-development]
+negative:
+  # near-misses: sound like a skill, are one action
+  - search for reviews of the new kindle
+  - look up who invented the telephone
+  - read the file ~/notes/todo.txt
+  - show me the contents of config.yaml
+  - how much disk space is left on my drive
+  - list my running processes
+  - what's my memory usage
+  - run python --version in the terminal
+  - add a task to write the quarterly report
+  - create a note summarizing that the meeting moved to friday
+  - remind me to review the pull request at 3pm
+  - open the report.pdf file
+  - search my files for budget
+  - what's the latest news about spacex
+  - find the wikipedia page on photosynthesis
+  # everyday
+  - play the next song
+  - what's the forecast for the weekend
+  - set an alarm for 7am
+  - how's my battery doing
+  - snooze notifications for an hour
+  - what's 2 to the power of 16
+  - convert 10 miles to kilometers
+  - who painted the mona lisa
+  - what's the exchange rate for euros
+  - open my email client
+  - close all browser windows
+  - good night
+  - you're doing great
+  - what's the date today
+  - minimize this window
+  - how do you spell necessary
+  - what's the dollar price of gold
+  - start my focus timer
+  - show my goals
+  - what time does the sun set today

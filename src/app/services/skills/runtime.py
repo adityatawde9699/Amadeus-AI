@@ -53,6 +53,7 @@ from src.infra.tools.base import reported_failure
 
 if TYPE_CHECKING:
     from src.app.services.agent_loop import AmadeusGraph
+    from src.app.services.skills.confirm import SkillConfirmer
     from src.app.services.skills.discovery import SkillMatcher
     from src.app.services.skills.loader import SkillLoader
     from src.app.services.skills.observability import SkillExecutionRecorder, SkillRun
@@ -199,6 +200,8 @@ class SkillRuntime:
         self.retry_on_validation_failure = retry_on_validation_failure
         self.step_timeout = step_timeout
         self._progress: dict[str, ProgressCallback] = {}
+        # Optional LLM confirmation of uncertain meaning-based matches.
+        self.confirmer: SkillConfirmer | None = None
 
     # ------------------------------------------------------------------
     # Progress channel (per session, like confirmation callbacks)
@@ -236,6 +239,8 @@ class SkillRuntime:
         """Run skills if the request selects any; None → normal routing."""
         selection = self.select(text)
         if selection is None:
+            selection = await self._confirmed_selection(text)
+        if selection is None:
             return None
         return await self.run(
             list(selection.skills),
@@ -243,6 +248,21 @@ class SkillRuntime:
             context,
             selection="explicit" if selection.explicit else "auto",
             reasons=selection.reasons,
+        )
+
+    async def _confirmed_selection(self, text: str) -> SkillSelection | None:
+        """An uncertain meaning-based match the LLM confirms, else None."""
+        if self.confirmer is None or not self.auto_activate:
+            return None
+        candidate = self.matcher.uncertain_candidate(text)
+        if candidate is None:
+            return None
+        record = self.registry.get(candidate.name)
+        if record is None or not await self.confirmer.confirm(text, record.manifest):
+            return None
+        reason = f"meaning match p={candidate.probability:.2f}, confirmed by the model"
+        return SkillSelection(
+            (candidate.name,), {candidate.name: reason}, {candidate.name: candidate.probability}
         )
 
     async def run(

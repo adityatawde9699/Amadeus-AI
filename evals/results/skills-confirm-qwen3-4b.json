@@ -1,0 +1,437 @@
+{
+ "positive": [
+  {
+   "q": "what's the state of play on high-speed rail projects in europe, with where you got it",
+   "want": [
+    "web-research"
+   ],
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "round up recent reporting on antibiotic resistance and give me the links",
+   "want": [
+    "web-research"
+   ],
+   "got": [
+    "academic-research"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "bring me up to speed on the vertical farming industry, sourced",
+   "want": [
+    "web-research"
+   ],
+   "got": [
+    "web-research"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "what published research exists on music therapy for dementia",
+   "want": [
+    "academic-research"
+   ],
+   "got": [
+    "academic-research"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "track down the main papers on contrastive learning for images",
+   "want": [
+    "academic-research"
+   ],
+   "got": [
+    "academic-research"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "my coworker insists that hair and nails keep growing after death, true?",
+   "want": [
+    "fact-checking"
+   ],
+   "got": [
+    "fact-checking"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "is it true that you lose most of your body heat through your head",
+   "want": [
+    "fact-checking"
+   ],
+   "got": [
+    "fact-checking"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "write a structured findings document from my usability test notes",
+   "want": [
+    "report-writing"
+   ],
+   "got": [
+    "report-writing"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "I need a polished write-up of the security audit results for management",
+   "want": [
+    "report-writing"
+   ],
+   "got": [
+    "report-writing"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "look through ~/docs/onboarding.md and tell me what a new hire must do in week one",
+   "want": [
+    "document-analysis"
+   ],
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what are the termination conditions in the file ~/contracts/nda.txt",
+   "want": [
+    "document-analysis"
+   ],
+   "got": [
+    "document-analysis"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "cut this transcript down to what actually matters",
+   "want": [
+    "summarization"
+   ],
+   "got": [
+    "summarization"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "give me the three most important points of the text I'm pasting",
+   "want": [
+    "summarization"
+   ],
+   "got": [
+    "summarization"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "help me break preparing for the bar exam into a plan",
+   "want": [
+    "task-planning"
+   ],
+   "got": [
+    "task-planning"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "what should I do first, second and third to launch a newsletter",
+   "want": [
+    "task-planning"
+   ],
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "go over worker.py and tell me about any race conditions or bugs",
+   "want": [
+    "code-review"
+   ],
+   "got": [
+    "code-review"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "is the input validation in my signup form code solid",
+   "want": [
+    "code-review"
+   ],
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what trends do you see in the weekly numbers in traffic.csv",
+   "want": [
+    "data-analysis"
+   ],
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "tell me which features in churn.csv relate most to customers leaving",
+   "want": [
+    "data-analysis"
+   ],
+   "got": [
+    "data-analysis"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "my desktop has been unstable all week, check what's wrong with it overall",
+   "want": [
+    "system-diagnostics"
+   ],
+   "got": [
+    "system-diagnostics"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "my cron job silently stops running after a day, help me figure out why",
+   "want": [
+    "systematic-debugging"
+   ],
+   "got": [
+    "systematic-debugging"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "users report wrong totals in checkout but I can't reproduce it, where do I begin",
+   "want": [
+    "systematic-debugging"
+   ],
+   "got": [
+    "systematic-debugging"
+   ],
+   "stage": "llm-confirmed"
+  },
+  {
+   "q": "a news story says people who drink wine live longer, how solid is that evidence",
+   "want": [
+    "scientific-critical-thinking"
+   ],
+   "got": [
+    "fact-checking"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "does this study's small sample size undermine its conclusion",
+   "want": [
+    "scientific-critical-thinking"
+   ],
+   "got": [
+    "scientific-critical-thinking"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "I'd like to develop this date parser by starting from failing tests",
+   "want": [
+    "test-driven-development"
+   ],
+   "got": [
+    "test-driven-development"
+   ],
+   "stage": "llm-confirmed"
+  }
+ ],
+ "negative": [
+  {
+   "q": "search for reviews of the new kindle",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "look up who invented the telephone",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "read the file ~/notes/todo.txt",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "show me the contents of config.yaml",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "how much disk space is left on my drive",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "list my running processes",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's my memory usage",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "run python --version in the terminal",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "add a task to write the quarterly report",
+   "got": [
+    "report-writing"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "create a note summarizing that the meeting moved to friday",
+   "got": [
+    "report-writing"
+   ],
+   "stage": "rule/confident"
+  },
+  {
+   "q": "remind me to review the pull request at 3pm",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "open the report.pdf file",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "search my files for budget",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's the latest news about spacex",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "find the wikipedia page on photosynthesis",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "play the next song",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's the forecast for the weekend",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "set an alarm for 7am",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "how's my battery doing",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "snooze notifications for an hour",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's 2 to the power of 16",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "convert 10 miles to kilometers",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "who painted the mona lisa",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's the exchange rate for euros",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "open my email client",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "close all browser windows",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "good night",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "you're doing great",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's the date today",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "minimize this window",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "how do you spell necessary",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what's the dollar price of gold",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "start my focus timer",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "show my goals",
+   "got": [],
+   "stage": null
+  },
+  {
+   "q": "what time does the sun set today",
+   "got": [],
+   "stage": null
+  }
+ ],
+ "confirm_stats": {
+  "asked": 14,
+  "confirmed": 9,
+  "failed": 0,
+  "seconds": 6.100450927999191
+ },
+ "model": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+ "dataset": "evals/datasets/skills_selection_heldout3.yaml",
+ "settings": {
+  "SKILLS_SEMANTIC_MIN_PROBABILITY": 0.7,
+  "SKILLS_CONFIRM_MIN_PROBABILITY": 0.25
+ }
+}

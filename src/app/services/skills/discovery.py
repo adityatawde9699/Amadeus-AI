@@ -35,7 +35,7 @@ from src.core.domain.skills import SkillSelection, SkillSource
 
 if TYPE_CHECKING:
     from src.app.services.skills.registry import SkillRegistry
-    from src.app.services.skills.semantic import SemanticSkillIndex
+    from src.app.services.skills.semantic import SemanticMatch, SemanticSkillIndex
     from src.core.domain.skills import SkillRecord
 
 
@@ -250,6 +250,24 @@ class SkillMatcher:
         if not chosen:
             return self._semantic_select(text)
         return SkillSelection(tuple(chosen), reasons, scores)
+
+    def uncertain_candidate(self, text: str) -> SemanticMatch | None:
+        """The meaning-based stage's unconfident top skill, if no rule matched.
+
+        Only for requests that :meth:`select` turned down: no explicit name,
+        no trigger. The caller decides (e.g. asks the LLM) whether to run it.
+        """
+        if self.semantic is None or self.explicit_names(text):
+            return None
+        if any(
+            m.score >= self.min_score
+            and (r := self.registry.get(m.name)) is not None
+            and self._may_auto_activate(r)
+            for m in self.score(text)
+        ):
+            return None
+        eligible = [r.manifest for r in self.registry.catalog() if self._may_auto_activate(r)]
+        return self.semantic.uncertain(text, eligible)
 
     def _may_auto_activate(self, record: SkillRecord) -> bool:
         if not record.manifest.auto_activate:

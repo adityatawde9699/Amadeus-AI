@@ -18,6 +18,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   - Installer: hardened git fetch at a pinned commit, then quarantine, validation, an advisory security scan and a license check. Nothing is installed or enabled without user approval, and nothing downloaded is ever executed.
   - Run history: `skill_executions` table (migration `b7c8d9e0f1a2`), Prometheus `amadeus_skill_runs_total` and `amadeus_skill_duration_seconds`.
   - `evals/skills_eval.py`: selection precision/recall, false activations, context overhead, enforcement.
+  - LLM confirmation of uncertain skill matches (`SKILLS_LLM_CONFIRM`). It uses one short schema-constrained call and fails closed. Held-out recall rises from 40% to 72% (2/35 false activations, both from the confident stage). Run it with `evals/skills_confirm_eval.py`.
   - Meaning-based skill matching (`SKILLS_SEMANTIC_MATCHING`). A MiniLM classifier with a `none` class trained on everyday requests runs when no trigger matches. On held-out phrasings it gives 44% recall (lexical: 4%), 100% precision and 0 false activations. Skills gain an `examples` sidecar field.
   - `--network` web scenarios in the live eval, with a citation-grounding check: 14/14 cited URLs appear in tool results.
   - `evals/skills_live_eval.py`: nine scenarios end to end on a real local model. Qwen3-4B passes 9/9 and Llama-3.2-3B 8/9 (`evals/results/skills-live.md`).

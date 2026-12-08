@@ -8,6 +8,9 @@ LLM-free and offline: selection, cost and enforcement, not answer quality.
 
 ## Selection
 
+Live selection with the LLM confirmation step is measured separately (it needs
+the local model): see step 4 below.
+
 Production matcher = lexical (explicit names, trigger phrases) and, when no
 trigger matches, the meaning-based classifier (`src/app/services/skills/semantic.py`).
 
@@ -33,7 +36,27 @@ The dev-set numbers are optimistic (thresholds were tuned on them). Quote the he
    held-out #2: **44% recall, 100% precision, 0/35 false activations**
    (lexical alone: 4%).
 
-**The 80% recall target was not reached.** For 11 of the 14 held-out misses
+4. **Classifier + LLM confirmation** (`confirm.py`): below p = 0.70 and
+   down to p = 0.25, one short JSON-schema call to the local model asks whether
+   the request needs the classifier's top skill; anything but an explicit yes
+   (including errors and timeouts) means normal routing. The band was tuned on
+   the dev set + burned #1 + burned #2 (63/69 recall with confirmation vs 44/69
+   without; accepting every candidate would have caused 13 false activations,
+   the model allowed 2). Scored once on the new held-out #3 with Qwen3-4B
+   (`evals/skills_confirm_eval.py`, `skills-confirm-qwen3-4b.json`):
+
+   | Held-out #3 (25 + 35) | Recall | Wrong skill | False activations |
+   |---|---|---|---|
+   | classifier only | 40% | 1 | 2/35 |
+   | **classifier + LLM confirmation** | **72%** | 2 | 2/35 |
+
+   The model was asked 14 times (9 yes), about 0.3-0.4 s per call on an RTX 5050.
+   Both false activations ("add a task to write the quarterly report",
+   "create a note summarizing that the meeting moved to friday" → report-writing)
+   came from the *confident* classifier stage, which does not consult the model.
+   Held-out #3 is now burned.
+
+**The 80% recall target was not reached; the best held-out result is 72%.** For 11 of the 14 held-out misses
 the correct skill *was* ranked first but below the threshold (p 0.26-0.68).
 Lowering the threshold to catch them causes false activations on the dev
 negatives (e.g. "which processes are hogging memory" → debugging at p=0.63).

@@ -134,6 +134,16 @@ def build_skill_engine(
         auto_activate=settings.SKILLS_AUTO_ACTIVATE,
         instruction_budget=settings.SKILLS_INSTRUCTION_BUDGET_CHARS,
     )
+    if (
+        matcher.semantic is not None
+        and settings.SKILLS_LLM_CONFIRM
+        and graph is not None
+        and graph.llm_generate is not None
+    ):
+        from src.app.services.skills.confirm import SkillConfirmer
+
+        matcher.semantic.confirm_min_probability = settings.SKILLS_CONFIRM_MIN_PROBABILITY
+        runtime.confirmer = SkillConfirmer(graph.llm_generate)
     installer = (
         SkillInstaller(
             data_dir,

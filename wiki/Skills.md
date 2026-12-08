@@ -13,8 +13,10 @@ Skills activate in two ways:
   skill's trigger phrases or, failing that, when a small local classifier
   (MiniLM, the same model the intent router uses) is confident your request
   means what one skill does ("dig into e-scooter rules and back it up with
-  links" → web-research). It is tuned to stay quiet when unsure: on held-out
-  phrasings it catches 44% of skill requests with no false activations. For example, *"Research the latest developments in
+  links" → web-research). When the classifier is only fairly sure, one short
+  call to your model confirms the choice first (`SKILLS_LLM_CONFIRM`). On
+  held-out phrasings this picks the right skill for 72% of skill requests; the
+  rest go to normal routing, and naming the skill always works. For example, *"Research the latest developments in
   robotics and prepare a report"* runs `web-research`, then `report-writing`.
   Everyday requests ("open chrome", "what's the weather") never start a skill.
 - **By name**, for example *"use the code-review skill on src/app"*, or

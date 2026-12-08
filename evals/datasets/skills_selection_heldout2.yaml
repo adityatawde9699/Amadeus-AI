@@ -1,6 +1,9 @@
-# HELD-OUT skill-selection set #2, written 2026-12-09 BEFORE the classifier
-# version of semantic matching was built. Never tune on this file; score it
-# once per method. Phrasings avoid trigger phrases and the skills' examples.
+# BURNED held-out set #2 (2026-12-09): scored once for the classifier (44%
+# recall, 0/35 false activations); now a TUNING set. The current held-out set
+# is skills_selection_heldout3.yaml.
+#
+# Originally written BEFORE the classifier version of semantic matching was
+# built. Phrasings avoid trigger phrases and the skills' examples.
 # Unavailable/manual-only skills (email-triage, linux-troubleshooting) are not
 # included, because they cannot auto-activate on a default install.
 #

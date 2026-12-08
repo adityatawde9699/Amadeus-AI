@@ -162,6 +162,10 @@ class Settings(BaseSettings):
     # phrase matched. Probability threshold tuned for ~0 false activations.
     SKILLS_SEMANTIC_MATCHING: bool = True
     SKILLS_SEMANTIC_MIN_PROBABILITY: float = Field(default=0.70, ge=0.3, le=0.99)
+    # Below that threshold, down to this one, one short LLM call confirms the
+    # classifier's top skill (fails closed: error/timeout → normal routing).
+    SKILLS_LLM_CONFIRM: bool = True
+    SKILLS_CONFIRM_MIN_PROBABILITY: float = Field(default=0.25, ge=0.05, le=0.99)
     # Characters of skill instructions per prompt (~600 tokens: fits a 4k context).
     SKILLS_INSTRUCTION_BUDGET_CHARS: int = Field(default=2400, ge=400, le=40000)
     SKILLS_ALLOW_INSTALL: bool = True

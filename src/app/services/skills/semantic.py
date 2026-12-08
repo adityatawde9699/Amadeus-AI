@@ -48,6 +48,9 @@ NONE_CLASS = "__none__"
 # and the routing negatives; reported on held-out set #2.
 DEFAULT_MIN_PROBABILITY = 0.70
 DEFAULT_MARGIN = 0.0
+# Below min_probability but at least this: "uncertain" — a candidate the
+# local LLM may confirm (see confirm.py). Tuned on the burned held-out sets.
+DEFAULT_CONFIRM_MIN_PROBABILITY = 0.25
 
 
 @dataclass(frozen=True)
@@ -73,7 +76,10 @@ class SemanticSkillIndex:
         background_provider: Callable[[], Iterable[str]] | None = None,
         min_probability: float = DEFAULT_MIN_PROBABILITY,
         margin: float = DEFAULT_MARGIN,
+        confirm_min_probability: float = DEFAULT_CONFIRM_MIN_PROBABILITY,
     ) -> None:
+        self.confirm_min_probability = confirm_min_probability
+        self._last: tuple[str, str, SemanticMatch | None] | None = None
         self._embedder_provider = embedder_provider
         self._background_provider = background_provider
         self.min_probability = min_probability
@@ -159,25 +165,51 @@ class SemanticSkillIndex:
         probs = z / z.sum()
         return {c: float(p) for c, p in zip(self._classes, probs, strict=True)}
 
-    def match(self, text: str, manifests: list[SkillManifest]) -> SemanticMatch | None:
+    def assess(self, text: str, manifests: list[SkillManifest]) -> SemanticMatch | None:
+        """The top skill and its probabilities, without any threshold.
+
+        The last result is cached: the runtime asks for a confident match and,
+        failing that, an uncertain candidate for the same message.
+        """
+        names = ",".join(sorted(m.name for m in manifests))
+        if self._last is not None and self._last[0] == text and self._last[1] == names:
+            return self._last[2]
         try:
             probs = self.probabilities(text, manifests)
         except Exception:  # never break request handling
             logger.debug("semantic skill scoring failed", exc_info=True)
-            return None
+            probs = {}
         skills = sorted(
             ((c, p) for c, p in probs.items() if c != NONE_CLASS),
             key=lambda item: item[1],
             reverse=True,
         )
-        if not skills:
+        result = None
+        if skills:
+            name, best = skills[0]
+            runner_up = skills[1][1] if len(skills) > 1 else 0.0
+            result = SemanticMatch(name, best, runner_up, probs.get(NONE_CLASS, 0.0))
+        self._last = (text, names, result)
+        return result
+
+    def is_confident(self, match: SemanticMatch) -> bool:
+        return (
+            match.probability >= self.min_probability
+            and match.probability - match.runner_up >= self.margin
+            and match.probability > match.none_probability
+        )
+
+    def match(self, text: str, manifests: list[SkillManifest]) -> SemanticMatch | None:
+        """A confident match, or None."""
+        found = self.assess(text, manifests)
+        return found if found is not None and self.is_confident(found) else None
+
+    def uncertain(self, text: str, manifests: list[SkillManifest]) -> SemanticMatch | None:
+        """A plausible but unconfident top skill: a candidate for confirmation."""
+        found = self.assess(text, manifests)
+        if found is None or self.is_confident(found):
             return None
-        name, best = skills[0]
-        runner_up = skills[1][1] if len(skills) > 1 else 0.0
-        none_p = probs.get(NONE_CLASS, 0.0)
-        if best >= self.min_probability and best - runner_up >= self.margin and best > none_p:
-            return SemanticMatch(name, best, runner_up, none_p)
-        return None
+        return found if found.probability >= self.confirm_min_probability else None
 
 
 def routing_background_phrases() -> list[str]:

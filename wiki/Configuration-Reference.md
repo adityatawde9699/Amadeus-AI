@@ -66,7 +66,9 @@ See [Skills](Skills.md). All optional.
 | `SKILLS_MIN_SCORE` | `2.5` | Matcher threshold (a trigger hit is worth 2.0) |
 | `SKILLS_MAX_PER_TASK` | `3` | Most skills composed for one request |
 | `SKILLS_SEMANTIC_MATCHING` | `true` | Meaning-based matching when no trigger phrase matches (local MiniLM classifier; off = triggers/names only) |
-| `SKILLS_SEMANTIC_MIN_PROBABILITY` | `0.70` | Classifier confidence needed. Lower = more matches and more false activations |
+| `SKILLS_SEMANTIC_MIN_PROBABILITY` | `0.70` | Classifier confidence needed to run a skill directly. Lower = more matches and more false activations |
+| `SKILLS_LLM_CONFIRM` | `true` | Below that, ask the configured model (one short call) to confirm the classifier's top skill. Off = no extra LLM call |
+| `SKILLS_CONFIRM_MIN_PROBABILITY` | `0.25` | Lowest classifier probability that is sent for confirmation |
 | `SKILLS_INSTRUCTION_BUDGET_CHARS` | `2400` | Characters of skill instructions per step (fits a 4k-token local model) |
 | `SKILLS_ALLOW_INSTALL` | `true` | Enable `/skill install` |
 | `SKILLS_ALLOWED_HOSTS` | `["github.com"]` | Hosts `/skill install` may fetch from (https only) |
