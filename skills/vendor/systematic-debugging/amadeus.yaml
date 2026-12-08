@@ -1,0 +1,36 @@
+# Amadeus sidecar for a vendored third-party skill. SKILL.md and the
+# supporting .md files are upstream content, unmodified (see UPSTREAM.md).
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+max_iterations: 6
+prompt_sections: ["Overview", "The Iron Law", "Quick Reference", "The Four Phases", "Phase 1"]
+triggers:
+  - debug this
+  - debug the
+  - find the root cause
+  - root cause of
+  - why is this failing
+  - test is failing
+  - tests are failing
+keywords: [debug, bug, error, failing, exception, crash, root, cause, broken]
+capabilities: [filesystem.read]
+tools: [fs_read_file, fs_search_files, fs_list_directory, search_codebase]
+upstream:
+  repository: https://github.com/obra/superpowers
+  path: skills/systematic-debugging
+  commit: 22f0b463e7a5e579904dd6211a520321035526f7
+  license: MIT
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - my test fails randomly and I don't know why
+  - this bug keeps coming back after every fix, help me find what's really wrong
+  - the api returns 500 errors under load, how do I investigate
+  - my script crashes with a KeyError only on some inputs
+  - memory usage keeps growing in my service, help me find the leak
+  - the output is off by one in some cases and I can't see why
+  - my docker container exits immediately, help me work out the reason
+  - the page loads blank in production but works locally
+  - help me investigate why requests time out intermittently
+  - values in my database get corrupted occasionally, where do I start

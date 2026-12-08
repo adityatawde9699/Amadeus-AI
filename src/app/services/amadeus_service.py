@@ -40,6 +40,7 @@ from src.infra.turbovec_memory import TurbovecMemoryService
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
+    from src.app.services.skills import SkillEngine
     from src.core.domain.context import RequestContext
     from src.core.interfaces.repositories import IGoalRepository
     from src.infra.cache.cache_service import CacheService
@@ -172,6 +173,9 @@ class AmadeusService:
         )
         self.graph.subtask_router = self._intent_router.expert_for_query
 
+        # ── Agent Skills (attached by the container; None = feature off) ─
+        self.skill_engine: SkillEngine | None = None
+
         logger.info(
             "AmadeusService initialized — %d tools...",
             len(self.tool_registry),
@@ -254,7 +258,15 @@ class AmadeusService:
                     active_session_id, "user", user_input, subtype="interaction", importance=0.5
                 )
 
-                if self._is_multi_step_query(user_input):
+                response: str
+                tool_used: str | None
+                skill_outcome = await self._maybe_run_skills(user_input, context)
+                if skill_outcome is not None:
+                    response = skill_outcome.text
+                    tool_used = ", ".join(dict.fromkeys(skill_outcome.tools_used)) or (
+                        "skill:" + "+".join(skill_outcome.skills)
+                    )
+                elif self._is_multi_step_query(user_input):
                     response, tools_used = await self._process_with_agent(
                         user_input,
                         conversation_manager=conversation_manager,
@@ -286,6 +298,29 @@ class AmadeusService:
                 if self.debug_mode or getattr(self.settings, "ALLOW_DEBUG_RESPONSES", False):
                     return f"I encountered an error ({type(exc).__name__}). Check the server logs."
                 return "I encountered an unexpected error. Please try again."
+
+    # ------------------------------------------------------------------
+    # Agent Skills
+    # ------------------------------------------------------------------
+
+    def attach_skill_engine(self, engine: SkillEngine | None) -> None:
+        """Enable skills for this service (wired by the DI container)."""
+        self.skill_engine = engine
+
+    async def _maybe_run_skills(self, user_input: str, context: RequestContext) -> Any:
+        """Run skills when the request selects any; None means normal routing.
+
+        Selection is LLM-free (explicit names or trigger phrases), so requests
+        that match no skill pay a few microseconds and route exactly as before.
+        """
+        engine = self.skill_engine
+        if engine is None:
+            return None
+        try:
+            return await engine.runtime.maybe_handle(user_input, context)
+        except Exception:
+            logger.exception("Skill execution failed — falling back to normal routing")
+            return None
 
     # ------------------------------------------------------------------
     # Internal routing

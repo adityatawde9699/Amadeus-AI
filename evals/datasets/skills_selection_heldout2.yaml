@@ -1,0 +1,99 @@
+# BURNED held-out set #2 (2026-12-09): scored once for the classifier (44%
+# recall, 0/35 false activations); now a TUNING set. The current held-out set
+# is skills_selection_heldout3.yaml.
+#
+# Originally written BEFORE the classifier version of semantic matching was
+# built. Phrasings avoid trigger phrases and the skills' examples.
+# Unavailable/manual-only skills (email-triage, linux-troubleshooting) are not
+# included, because they cannot auto-activate on a default install.
+#
+# Labelling rule (same as #1): a skill should run when the request needs the
+# multi-step procedure it encodes; a request one tool answers directly belongs
+# to normal routing: [].
+positive:
+  - query: what's the current thinking on four-day work weeks, and show me where that comes from
+    expect: [web-research]
+  - query: catch me up on what's been happening with quantum computing companies, with links
+    expect: [web-research]
+  - query: gather what reputable outlets are reporting about the bird flu situation
+    expect: [web-research]
+  - query: I need peer reviewed sources on the effects of screen time on toddlers
+    expect: [academic-research]
+  - query: what are the key academic papers on federated learning privacy
+    expect: [academic-research]
+  - query: is it a fact that humans have five senses, or is that oversimplified
+    expect: [fact-checking]
+  - query: a viral post says einstein failed math in school, can that be confirmed
+    expect: [fact-checking]
+  - query: prepare a written summary report of our customer feedback themes for the board
+    expect: [report-writing]
+  - query: compose a formal write-up of the pilot project results with a conclusion section
+    expect: [report-writing]
+  - query: open ~/notes/research_plan.md and tell me what the main risks in it are
+    expect: [document-analysis]
+  - query: scan through the user manual in ~/docs/manual.txt and extract the safety warnings
+    expect: [document-analysis]
+  - query: give me the gist of the following paragraph
+    expect: [summarization]
+  - query: can you make this long blog post much shorter while keeping the key points
+    expect: [summarization]
+  - query: map out what I need to do to apply to grad school this fall
+    expect: [task-planning]
+  - query: help me figure out the order of tasks to launch an online store
+    expect: [task-planning]
+  - query: inspect the code in scheduler.py and tell me what could go wrong
+    expect: [code-review]
+  - query: are there any security holes in my login handler code
+    expect: [code-review]
+  - query: summarize the columns and outliers in temperatures.csv
+    expect: [data-analysis]
+  - query: compare the averages across groups in trial_data.csv
+    expect: [data-analysis]
+  - query: my laptop fans are loud and everything is sluggish, figure out what's going on
+    expect: [system-diagnostics]
+  - query: my app hangs after a few hours and I can't tell why, help me find the cause
+    expect: [systematic-debugging]
+  - query: the build passes locally but fails in CI, how do I narrow it down
+    expect: [systematic-debugging]
+  - query: this article says a supplement doubles muscle growth based on one study, is that convincing
+    expect: [scientific-critical-thinking]
+  - query: help me judge whether this survey's sample is good enough to support its claims
+    expect: [scientific-critical-thinking]
+  - query: let's do this feature properly by writing a failing test before any code
+    expect: [test-driven-development]
+negative:
+  - google the opening hours of the city library
+  - search the web for cheap flights to goa
+  - look up the population of canada
+  - what's the news today
+  - show my reminders
+  - create a note saying call the plumber
+  - mark task 3 as done
+  - remind me about the dentist tomorrow at 10
+  - will it rain this evening
+  - launch firefox
+  - close the chrome window
+  - mute the sound
+  - increase screen brightness
+  - how much ram is free
+  - what's the temperature of my cpu
+  - check my battery level
+  - how long has my computer been running
+  - what's my ip address
+  - ping google.com
+  - copy report.pdf to the backup folder
+  - delete the old_logs folder
+  - find the file named budget.xlsx
+  - what's the stock price of apple
+  - how much is ethereum worth
+  - convert 30 celsius to fahrenheit
+  - what is 128 times 47
+  - what day of the week is christmas this year
+  - tell me something funny
+  - good morning
+  - who are you
+  - what's your name
+  - who wrote pride and prejudice
+  - what does photosynthesis mean
+  - open youtube.com
+  - start a 10 minute timer

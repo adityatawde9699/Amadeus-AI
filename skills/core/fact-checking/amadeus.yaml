@@ -1,0 +1,33 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: research_expert
+require_tools: true
+max_iterations: 5
+triggers:
+  - fact check
+  - fact-check
+  - is it true that
+  - verify the claim
+  - verify this claim
+  - check this claim
+  - how reliable is
+  - is this source
+keywords: [verify, claim, true, false, credibility, source, reliable, misinformation]
+capabilities: [web.search, web.fetch]
+tools: [web_search, fetch_webpage_content]
+validation:
+  min_chars: 60
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - is it really true that goldfish have a three second memory
+  - people keep saying we only use 10 percent of our brains, is that right
+  - verify whether napoleon was actually unusually short
+  - my friend says bulls get angry at the color red, true or false
+  - check if the claim that bats are blind holds up
+  - I read that cracking knuckles causes arthritis, is that correct
+  - someone on twitter said sharks don't get cancer, is that real
+  - is the story that we swallow spiders in our sleep a myth
+  - 'confirm or debunk: sugar makes kids hyperactive'
+  - a headline says chocolate helps you lose weight, can you check it
+  - is it accurate that the tongue has separate taste zones

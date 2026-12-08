@@ -1,0 +1,29 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: produce
+expert: generalist
+max_iterations: 1
+triggers:
+  - prepare a report
+  - write a report
+  - generate a report
+  - draft a report
+  - write up the findings
+  - make a report
+keywords: [report, write-up, brief, summary, findings, document]
+capabilities: []
+tools: []
+validation:
+  min_chars: 200
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - draft a structured brief from the meeting findings for the leadership team
+  - write up these survey results as a formal document with sections
+  - create a report from the research notes I gave you with a recommendation
+  - turn the incident timeline into a post-mortem document
+  - produce a status report on the migration for stakeholders
+  - write a one-page memo with findings and next steps from these bullet points
+  - assemble the interview notes into a hiring recommendation document
+  - format these experiment results as a report with summary, findings and sources
+  - write a weekly progress report from my notes
+  - make a briefing document comparing the three vendors from my notes

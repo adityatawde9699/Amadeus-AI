@@ -1,0 +1,29 @@
+# Amadeus sidecar for a vendored third-party skill (upstream content unmodified).
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: general
+expert: developer_expert
+max_iterations: 6
+prompt_sections: ["Overview", "The Iron Law", "Red-Green-Refactor", "Verification Checklist"]
+triggers:
+  - test-driven
+  - write the tests first
+  - tdd approach
+  - using tdd
+keywords: [tdd, tests, testing, unit, red, green, refactor, failing]
+capabilities: [filesystem.read, code.execute]
+tools: [fs_read_file, execute_python_script]
+upstream:
+  repository: https://github.com/obra/superpowers
+  path: skills/test-driven-development
+  commit: 22f0b463e7a5e579904dd6211a520321035526f7
+  license: MIT
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - walk me through building this feature test-first
+  - I want to write the unit tests before the implementation
+  - help me use red green refactor on my new module
+  - start with a failing test for the discount calculation
+  - develop the validation function using tdd
+  - write tests first, then the minimal code to pass them
+  - guide me through test driven development for a stack class

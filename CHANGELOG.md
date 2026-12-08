@@ -7,6 +7,29 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [Unreleased] — 2026-12 Agent Skills
+
+### Added
+- **Agent Skills** ([agentskills.io](https://agentskills.io/specification) format). Skills are discovered, loaded, executed and composed on top of the existing LangGraph graph and ToolExecutor (no second agent loop or tool registry). See `docs/architecture/skill_architecture.md` and `wiki/Skills.md`.
+  - 12 core skills plus 3 vendored MIT skills (obra/superpowers, K-Dense-AI), pinned and unmodified.
+  - Capability grants: sensitive capabilities are never granted automatically. Per-skill tool allowlists are enforced in the expert's tool node.
+  - Workflow skills: deterministic tool pipelines that need no LLM.
+  - `/skill` commands (list, info, search, enable/disable, grant/revoke, run, install/approve/reject, update, remove, history, status, reload), with Telegram inline buttons.
+  - Installer: hardened git fetch at a pinned commit, then quarantine, validation, an advisory security scan and a license check. Nothing is installed or enabled without user approval, and nothing downloaded is ever executed.
+  - Run history: `skill_executions` table (migration `b7c8d9e0f1a2`), Prometheus `amadeus_skill_runs_total` and `amadeus_skill_duration_seconds`.
+  - `evals/skills_eval.py`: selection precision/recall, false activations, context overhead, enforcement.
+  - LLM confirmation of uncertain skill matches (`SKILLS_LLM_CONFIRM`). It uses one short schema-constrained call and fails closed. Held-out recall rises from 40% to 72% (2/35 false activations, both from the confident stage). Run it with `evals/skills_confirm_eval.py`.
+  - Meaning-based skill matching (`SKILLS_SEMANTIC_MATCHING`). A MiniLM classifier with a `none` class trained on everyday requests runs when no trigger matches. On held-out phrasings it gives 44% recall (lexical: 4%), 100% precision and 0 false activations. Skills gain an `examples` sidecar field.
+  - `--network` web scenarios in the live eval, with a citation-grounding check: 14/14 cited URLs appear in tool results.
+  - `evals/skills_live_eval.py`: nine scenarios end to end on a real local model. Qwen3-4B passes 9/9 and Llama-3.2-3B 8/9 (`evals/results/skills-live.md`).
+
+### Fixed
+- **Web page fetching failed on NAT64 networks.** On IPv6-only networks with DNS64, every host resolves into `64:ff9b::/96`, which the SSRF guard rejected as non-public. The guard now checks the embedded IPv4 address, so loopback, private and metadata addresses are still refused.
+- **Search results had no usable URLs** when ddgs used a backend that returns relative redirect paths (`/go/v1/...`). Models then cited invented links. Such links are now decoded or dropped.
+- `fetch_webpage_content` now reads JSON and XML/Atom APIs (arXiv, Semantic Scholar) as text instead of refusing them.
+- **Local-model answers were being deleted.** `LlamaCppAdapter._strip_think_tags` used line-anchored (`MULTILINE`) chain-of-thought patterns. They removed any answer paragraph that started with `1. **…**`, `First, …`, `I will …` or `Check …`, and turned a 2,598-character report into an empty reply. The patterns now match only a leading preamble, and stripping never empties an answer.
+- Telegram: `/research` was filtered out before reaching the command router. It is now registered together with `/skill`.
+
 ## [Unreleased] — 2026-11 audit remediation
 
 ### Security

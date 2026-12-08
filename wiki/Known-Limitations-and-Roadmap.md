@@ -11,6 +11,12 @@
 | Windows-only Office tools | `create_excel_spreadsheet`, `create_word_document`, `send_outlook_email` require `pywin32` and only work on Windows |
 | No mobile/browser SDK | The chat, messaging, and tasks endpoints must be called with raw HTTP |
 | **SEC-07 — Metrics unauthenticated** | `/api/v1/metrics` has no auth. Restrict access at the network/proxy layer in production deployments |
+| Skills: discovery recall | Triggers, a meaning-based classifier and an LLM confirmation step: on held-out phrasings 72% of skill requests select the right skill (2/25 wrong skill, 2/35 everyday requests misfire); the rest go to normal routing. Naming the skill always works. See `evals/results/skills.md` |
+| Skills: `/skill search` is offline | Suggests installed skills and the static `skills/catalog.yaml`; there is no live registry search |
+| Skills: no in-graph HITL pause | Confirmations inside a skill step use the session's confirmation callback; the LangGraph `interrupt` flow is not used for skill steps |
+| Skills: PDFs / charts / calendar | `document-analysis` reads text files (convert PDFs first); `data-analysis` draws text charts only; there is no calendar tool, so no calendar skill |
+| Skills: model size matters | On Llama-3.2-3B, analysis skills (code review, debugging) are noticeably weaker than on Qwen3-4B; see `evals/results/skills-live.md` |
+| Skills: scanner is advisory | Regex-based; enforcement does not depend on it (see `docs/architecture/skill_security.md`) |
 
 ---
 

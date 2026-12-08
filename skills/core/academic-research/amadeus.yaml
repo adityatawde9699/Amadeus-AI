@@ -1,0 +1,32 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: gather
+expert: research_expert
+require_tools: true
+max_iterations: 5
+triggers:
+  - research papers
+  - academic papers
+  - scientific papers
+  - literature search
+  - literature review
+  - compare papers
+  - state of the art in
+keywords: [papers, arxiv, academic, scholarly, literature, scientific, study, studies, citation]
+capabilities: [web.search, web.fetch]
+tools: [fetch_webpage_content, web_search]
+validation:
+  min_chars: 150
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - find academic studies on sleep deprivation and memory consolidation
+  - what does the literature say about graph neural networks for drug discovery
+  - show me recent arxiv preprints about protein folding models
+  - which scientific publications cover microplastics in human blood
+  - list influential papers on transformer attention efficiency
+  - find journal articles on bilingualism and cognitive aging
+  - survey the research papers on diffusion models for audio
+  - what have scientists published about coral reef bleaching recovery
+  - get me scholarly sources on the economics of minimum wage
+  - which studies have been published on gut microbiome and mood
+  - summarise the academic literature on spaced repetition learning

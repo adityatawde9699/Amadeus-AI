@@ -19,6 +19,29 @@ import httpx
 logger = logging.getLogger(__name__)
 
 
+def _clean_href(href: str) -> str:
+    """Return an absolute http(s) URL for a search hit, or "".
+
+    ddgs rotates between backends; some return redirect paths such as
+    ``/go/v1/<token>`` or ``//duckduckgo.com/l/?uddg=<url>``. A relative or
+    opaque link is useless to cite (models mangle it into fake URLs), so it is
+    decoded when the target is embedded and dropped otherwise.
+    """
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    href = (href or "").strip()
+    if href.startswith("//"):
+        href = "https:" + href
+    parsed = urlparse(href)
+    target = parse_qs(parsed.query).get("uddg")
+    if target:
+        href = unquote(target[0])
+        parsed = urlparse(href)
+    if parsed.scheme in ("http", "https") and parsed.netloc and "." in parsed.netloc:
+        return href
+    return ""
+
+
 class SearchRouter:
     """
     Routes search queries to the best available free or paid provider.
@@ -177,19 +200,19 @@ class SearchRouter:
 
             def _do_search() -> list[dict]:
                 with DDGS() as ddgs:
-                    return list(ddgs.text(query, max_results=max_results))
+                    return list(ddgs.text(query, max_results=max_results + 3))
 
             raw = await asyncio.to_thread(_do_search)
             out: list[dict[str, str]] = []
             for r in raw:
                 title = r.get("title", "")
                 body = r.get("body", "")
-                href = r.get("href", "")
+                href = _clean_href(r.get("href", ""))
                 if title and href:
                     out.append(
                         {"title": title, "snippet": body, "url": href, "provider": "duckduckgo"}
                     )
-            return out
+            return out[:max_results]
         except ImportError:
             logger.warning("ddgs/duckduckgo-search not installed — structured DDG disabled")
             return []
@@ -289,7 +312,7 @@ class SearchRouter:
             # Run the synchronous DDGS in a thread to avoid blocking the event loop
             def _do_search() -> list[dict]:
                 with DDGS() as ddgs:
-                    return list(ddgs.text(query, max_results=5))
+                    return list(ddgs.text(query, max_results=8))
 
             results = await asyncio.to_thread(_do_search)
 
@@ -297,12 +320,14 @@ class SearchRouter:
                 return ""
 
             lines: list[str] = []
-            for i, r in enumerate(results[:5], 1):
+            for r in results:
                 title = r.get("title", "")
                 body = r.get("body", "")
-                href = r.get("href", "")
-                if title and body:
-                    lines.append(f"{i}. **{title}**\n   {body}\n   Source: {href}")
+                href = _clean_href(r.get("href", ""))
+                if title and body and href:
+                    lines.append(f"{len(lines) + 1}. **{title}**\n   {body}\n   Source: {href}")
+                if len(lines) == 5:
+                    break
 
             if not lines:
                 return ""

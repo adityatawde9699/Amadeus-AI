@@ -48,8 +48,18 @@ class UrlNotAllowedError(ValueError):
     """Raised when a URL is rejected by the SSRF egress policy."""
 
 
+# RFC 6052 well-known NAT64 prefix. On IPv6-only networks with DNS64, every
+# IPv4-only site resolves to 64:ff9b::<ipv4>. The stdlib marks the prefix as
+# non-global, which made every fetch fail there; the embedded IPv4 address is
+# what the packet really reaches, so that address is what gets checked.
+# (The local-use prefix 64:ff9b:1::/48 stays non-public.)
+_NAT64_WELL_KNOWN = ipaddress.IPv6Network("64:ff9b::/96")
+
+
 def _ip_is_public(ip: _IPAddress) -> bool:
     """True only for globally-routable unicast addresses."""
+    if isinstance(ip, ipaddress.IPv6Address) and ip in _NAT64_WELL_KNOWN:
+        return _ip_is_public(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))
     # ``is_global`` is the strictest single check, but be explicit for clarity
     # and to cover stdlib versions where mapped/reserved handling varies.
     if (

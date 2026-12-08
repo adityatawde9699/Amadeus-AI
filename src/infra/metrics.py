@@ -133,3 +133,35 @@ except ValueError:
     amadeus_tool_executions_total = REGISTRY._names_to_collectors.get(  # type: ignore[assignment]
         "amadeus_tool_executions_total"
     )
+
+
+# ---------------------------------------------------------------------------
+# Skill Metrics
+# ---------------------------------------------------------------------------
+
+try:
+    amadeus_skill_runs_total: Counter = Counter(
+        "amadeus_skill_runs_total",
+        "Skill executions by skill and outcome",
+        ["skill", "status"],
+    )
+except ValueError:
+    from prometheus_client import REGISTRY
+
+    amadeus_skill_runs_total = REGISTRY._names_to_collectors.get(  # type: ignore[assignment]
+        "amadeus_skill_runs_total"
+    )
+
+try:
+    amadeus_skill_duration_seconds: Histogram = Histogram(
+        "amadeus_skill_duration_seconds",
+        "Skill step latency in seconds",
+        ["skill", "mode"],
+        buckets=(0.05, 0.25, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0, 120.0),
+    )
+except ValueError:
+    from prometheus_client import REGISTRY
+
+    amadeus_skill_duration_seconds = REGISTRY._names_to_collectors.get(  # type: ignore[assignment]
+        "amadeus_skill_duration_seconds"
+    )

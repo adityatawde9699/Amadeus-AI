@@ -1,0 +1,118 @@
+{
+  "model": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "n": 4,
+  "selection_ok": 4,
+  "run_ok": 4,
+  "content_ok": 4,
+  "all_ok": 4,
+  "cited_urls": 14,
+  "grounded_urls": 14,
+  "seconds_total": 156.2,
+  "results": [
+    {
+      "id": "web-research",
+      "expect": [
+        "web-research"
+      ],
+      "got": [
+        "web-research"
+      ],
+      "status": "success",
+      "selection_ok": true,
+      "run_ok": true,
+      "content_ok": true,
+      "missing_markers": [],
+      "seconds": 36.9,
+      "cited_urls": 6,
+      "grounded_urls": 6,
+      "ungrounded": [],
+      "tools": [
+        "web_search",
+        "web_search",
+        "web_search"
+      ],
+      "answer_chars": 2443,
+      "answer": "Solid-state batteries are emerging as a next-generation technology with significant improvements in energy density, safety, and thermal stability compared to conventional lithium-ion batteries. Major manufacturers like CATL and BYD are targeting small-scale vehicle integration by 2027, with Hongqi Automotive testing a solid-state battery prototype in a vehicle as a key milestone. Advances in cycle life, energy density, and commercial readiness are being actively reported in engineering and industry analyses.\n\n- Solid-state batteries offer higher specific energy density and improved safety due to the replacement of liquid electrolytes with solid ones, a development highlighted in multiple technical reviews (https://www.sciencedirect.com/science/article/pii/S2772569324000902).\n- Hongqi Automotive has tested a solid-state battery prototype in a vehicle, marking a key milestone in automotive integration, with solid-state batteries projected to deliver up to 1,000 km of range per charge (https://evmagz.com/hongqi-tests-solid-state-battery-prototype-in-first-vehicle-milestone/).\n- Engineering and industry reports from 2024 identify solid-state battery development breakthroughs in cycle life, thermal safety, and commercial readiness, with projections for wider adoption by 2027 (https://digitalflownet.com/article/what-is-the-latest-progress-in-solid-state-battery-development).\n- A 2024 report from Capgemini highlights the growing role of solid-state technology in electric vehicles an",
+      "error": null
+    },
+    {
+      "id": "academic-research",
+      "expect": [
+        "academic-research"
+      ],
+      "got": [
+        "academic-research"
+      ],
+      "status": "success",
+      "selection_ok": true,
+      "run_ok": true,
+      "content_ok": true,
+      "missing_markers": [],
+      "seconds": 46.9,
+      "cited_urls": 4,
+      "grounded_urls": 4,
+      "ungrounded": [],
+      "tools": [
+        "web_search",
+        "web_search",
+        "web_search"
+      ],
+      "answer_chars": 3597,
+      "answer": "1. **Evaluating Retrieval Augmented Generation: A Comprehensive...**  \n   - First author: Not specified, source: SpringerLink  \n   - Year: Not specified  \n   - Venue: Not specified  \n   - Link: https://link.springer.com/article/10.1007/s42979-026-05134-x  \n   - Problem and method: Addresses limitations of traditional RAG benchmarking methods by proposing a comprehensive evaluation framework.  \n   - Key result: Introduces a structured framework that improves upon heuristic-based metrics by incorporating more robust evaluation criteria.  \n   - Limitation or open question: Does not specify exact metrics or datasets used in evaluation; open question remains about scalability across diverse RAG architectures.\n\n2. **MTRAG: Multi-Turn Benchmark for RAG Systems**  \n   - First author: Not specified  \n   - Year: 2025  \n   - Venue: EmergentMind (preprint)  \n   - Link: https://www.emergentmind.com/papers/2501.03468  \n   - Problem and method: Introduces MTRAG, a multi-turn conversational benchmark to evaluate RAG systems more effectively in dynamic, context-rich dialogues.  \n   - Key result: Demonstrates improved evaluation of RAG systems in multi-turn conversations, highlighting failure modes in context retention and retrieval consistency.  \n   - Limitation or open question: Does not evaluate performance across diverse domain or user intent scenarios.\n\n3. **Towards Fair RAG: On the Impact of Fair Ranking in...**  \n   - First author: Not specified  \n   - Year: 2024  \n   - Venue: alphaXiv ",
+      "error": null
+    },
+    {
+      "id": "fact-checking",
+      "expect": [
+        "fact-checking"
+      ],
+      "got": [
+        "fact-checking"
+      ],
+      "status": "success",
+      "selection_ok": true,
+      "run_ok": true,
+      "content_ok": true,
+      "missing_markers": [],
+      "seconds": 14.5,
+      "cited_urls": 0,
+      "grounded_urls": 0,
+      "ungrounded": [],
+      "tools": [
+        "web_search"
+      ],
+      "answer_chars": 444,
+      "answer": "FALSE. The Great Wall of China is not visible from space with the naked eye. It is a common myth, and multiple authoritative sources, including NASA and Britannica, state that due to its color and the contrast with the surrounding landscape, the wall is difficult or impossible to see from Earth orbit without the aid of high-powered lenses. Astronauts on the International Space Station have reported that it is not visible with the naked eye.",
+      "error": null
+    },
+    {
+      "id": "research-then-report",
+      "expect": [
+        "web-research",
+        "report-writing"
+      ],
+      "got": [
+        "web-research",
+        "report-writing"
+      ],
+      "status": "success",
+      "selection_ok": true,
+      "run_ok": true,
+      "content_ok": true,
+      "missing_markers": [],
+      "seconds": 57.9,
+      "cited_urls": 4,
+      "grounded_urls": 4,
+      "ungrounded": [],
+      "tools": [
+        "web_search",
+        "web_search",
+        "web_search",
+        "web_search"
+      ],
+      "answer_chars": 3488,
+      "answer": "Title: Advancements in Insect-Inspired Autonomous Robotics\n\nSummary:  \nRecent developments in autonomous robotics are increasingly drawing inspiration from insect navigation and mobility. Insect-inspired strategies enable lightweight, energy-efficient navigation for tiny robots, reducing computational demands and allowing operation without external infrastructure. Key advances include visual homing and odometry-based systems that improve performance in dynamic environments. A 2024 study in *Science Robotics* demonstrates efficient navigation in miniature drones without reliance on high-computation mapping. MIT research also achieved a 450% increase in flying robot speed, enabling agile maneuvers like somersaults. However, a future projection from September 2026 is inconsistent with the established timeline and may represent an error.\n\nFindings:  \n- Insect-inspired visual navigation combines visual homing with odometry, reducing power consumption and computational load. This approach allows miniature drones to operate efficiently in dynamic, unstructured environments without needing external infrastructure or pre-mapped environments.  \n- A study published in *Science Robotics* on July 17, 2024, describes a navigation method that enables autonomous operation without relying on high-computation mapping or external sensors.  \n- Researchers argue that insect intelligence offers a more resource-efficient alternative to traditional robotics AI, particularly in terms of power and phy",
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: produce
+expert: generalist
+max_iterations: 1
+triggers:
+  - summarize this
+  - summarise this
+  - give me a tl;dr
+  - executive summary
+  - extract the action items
+  - list the action items
+keywords: [summary, summarize, condense, tldr, bullets, action, items, recap]
+capabilities: []
+tools: []
+validation:
+  min_chars: 20
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - give me the short version of this article
+  - shorten this long message into three sentences
+  - what are the key takeaways from the text below
+  - recap this conversation and list who needs to do what
+  - summarise this in a few bullet points
+  - 'too long, didn''t read: here''s the text'
+  - condense this chat log into the main points
+  - what's the bottom line of this memo
+  - make a brief abstract of the following text
+  - give me a quick rundown of these notes

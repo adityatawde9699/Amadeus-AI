@@ -1,0 +1,32 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: developer_expert
+require_tools: true
+max_iterations: 6
+triggers:
+  - analyze the csv
+  - analyse the csv
+  - analyze this csv
+  - analyze the dataset
+  - analyze this dataset
+  - csv dataset
+  - visualize the data
+  - generate visualizations
+keywords: [data, dataset, csv, statistics, analysis, visualization, chart, correlation, spreadsheet]
+capabilities: [filesystem.read, code.execute]
+tools: [fs_search_files, fs_read_file, execute_python_script]
+validation:
+  min_chars: 80
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - analyze measurements.csv and summarise the averages per group
+  - what patterns are in the spreadsheet data in orders.csv
+  - compute statistics on the survey responses in results.csv
+  - plot monthly signups from signups.csv as a chart
+  - find correlations between columns in housing.csv
+  - which product sold best according to inventory.csv
+  - detect anomalies in the readings in sensor_log.csv
+  - show the distribution of ages in customers.csv
+  - calculate the growth rate per month from revenue.csv
+  - break down expenses by category in budget.csv

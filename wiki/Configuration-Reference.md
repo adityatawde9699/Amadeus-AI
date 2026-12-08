@@ -54,6 +54,29 @@ LOCAL_ONLY_MODE=false   # allow Groq / Gemini fallback
 
 ---
 
+## Skills
+
+See [Skills](Skills.md). All optional.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ENABLE_SKILLS` | `true` | Master switch. `false` restores the pre-skills request path |
+| `SKILLS_AUTO_ACTIVATE` | `true` | Start built-in/vendored skills from trigger phrases (naming a skill always works) |
+| `SKILLS_AUTO_ACTIVATE_COMMUNITY` | `false` | Let installed/user skills auto-activate too |
+| `SKILLS_MIN_SCORE` | `2.5` | Matcher threshold (a trigger hit is worth 2.0) |
+| `SKILLS_MAX_PER_TASK` | `3` | Most skills composed for one request |
+| `SKILLS_SEMANTIC_MATCHING` | `true` | Meaning-based matching when no trigger phrase matches (local MiniLM classifier; off = triggers/names only) |
+| `SKILLS_SEMANTIC_MIN_PROBABILITY` | `0.70` | Classifier confidence needed to run a skill directly. Lower = more matches and more false activations |
+| `SKILLS_LLM_CONFIRM` | `true` | Below that, ask the configured model (one short call) to confirm the classifier's top skill. Off = no extra LLM call |
+| `SKILLS_CONFIRM_MIN_PROBABILITY` | `0.25` | Lowest classifier probability that is sent for confirmation |
+| `SKILLS_INSTRUCTION_BUDGET_CHARS` | `2400` | Characters of skill instructions per step (fits a 4k-token local model) |
+| `SKILLS_ALLOW_INSTALL` | `true` | Enable `/skill install` |
+| `SKILLS_ALLOWED_HOSTS` | `["github.com"]` | Hosts `/skill install` may fetch from (https only) |
+| `SKILLS_TRUSTED_REPOS` | `anthropics/skills, openai/skills, huggingface/skills` | A *caution* scan from these doesn't need `force` (still needs approval) |
+| `SKILLS_ORG_DIRS` | `[]` | Extra operator-managed skill folders (tier: organization) |
+| `SKILLS_SENSITIVE_GRANT_PROFILE` | `system_full` | Minimum session profile to grant a sensitive capability |
+| `SKILLS_DATA_DIR` | `$DATA_DIR/skills` | Lock file, custom/, installed/, quarantine/ |
+
 ## Optional Integrations
 
 | Variable | Purpose |

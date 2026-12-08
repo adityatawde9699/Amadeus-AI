@@ -1,0 +1,22 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: email_expert
+require_tools: true
+max_iterations: 2
+triggers:
+  - triage my inbox
+  - triage my email
+  - prioritize my email
+  - prioritise my email
+  - go through my inbox
+keywords: [email, inbox, triage, prioritize, unread, reply, drafts]
+capabilities: [email.read]
+tools: [read_unread_emails]
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - sort my unread emails by what needs attention first
+  - which messages in my mailbox are urgent
+  - sift through my email and tell me what I can ignore
+  - go over my unread mail and flag anything important
+  - prioritise my inbox and draft quick replies for the urgent ones

@@ -1,0 +1,33 @@
+version: 1.0.0
+requires_amadeus: ">=6.0"
+stage: analyze
+expert: filesystem_expert
+require_tools: true
+max_iterations: 4
+triggers:
+  - analyze the document
+  - analyse the document
+  - analyze this document
+  - analyze the pdf
+  - analyze this pdf
+  - extract the key findings
+  - extract important findings
+  - review this document
+  - document analysis
+keywords: [document, pdf, file, report, paper, findings, extract, analyze, contract]
+capabilities: [filesystem.read]
+tools: [fs_read_file, fs_search_files, fs_list_directory]
+validation:
+  min_chars: 80
+# Example requests for meaning-based matching (not the eval sets).
+examples:
+  - review the policy document at ~/docs/handbook.md and list the key obligations
+  - go through report.txt in my documents and pull out the main conclusions
+  - what are the important points in the specification file ~/specs/api.md
+  - analyse the terms in agreement.txt and flag unusual clauses
+  - read ~/downloads/whitepaper.txt and list its main arguments
+  - what does the file ~/notes/meeting.md say about deadlines
+  - extract the requirements from requirements_doc.txt
+  - check the proposal in proposal.md for gaps and contradictions
+  - open thesis_draft.md and tell me its key findings
+  - pull out every date and commitment from the memo in ~/docs/memo.txt

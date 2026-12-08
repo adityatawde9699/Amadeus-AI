@@ -6,6 +6,7 @@ Provides two LLM-callable tools:
   2. fetch_webpage_content(url) — fetches and parses a specific URL
 """
 
+import json
 import logging
 from typing import Any
 
@@ -34,6 +35,25 @@ def _html_to_text(html: str) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     clean = "\n".join(lines)
     return clean[:MAX_PAGE_CHARS]
+
+
+def _body_to_text(body: str, content_type: str) -> str | None:
+    """Readable text for HTML, plain text, JSON and XML/Atom/RSS; None otherwise.
+
+    Public data APIs (arXiv's Atom feed, Semantic Scholar's JSON) are text, so
+    they are read like pages. XML goes through the same ``html.parser`` as HTML,
+    which never processes DTDs or expands entities.
+    """
+    ctype = content_type.lower()
+    if "json" in ctype:
+        try:
+            compact = json.dumps(json.loads(body), ensure_ascii=False, separators=(",", ":"))
+        except ValueError:
+            compact = body.strip()
+        return compact[:MAX_PAGE_CHARS]
+    if any(t in ctype for t in ("text/html", "text/plain", "xhtml", "xml")):
+        return _html_to_text(body)
+    return None
 
 
 def build_web_research_tools(search_router: Any = None) -> list[Tool]:
@@ -113,10 +133,9 @@ def build_web_research_tools(search_router: Any = None) -> list[Tool]:
             resp = await fetch_text(url, allow_private=allow_private)
 
             content_type = resp.headers.get("content-type", "")
-            if "text/html" not in content_type and "text/plain" not in content_type:
+            text = _body_to_text(resp.text, content_type)
+            if text is None:
                 return f"⚠️ Unsupported content type: {content_type}"
-
-            text = _html_to_text(resp.text)
             if not text:
                 return "⚠️ Page was empty or contained no readable text."
 

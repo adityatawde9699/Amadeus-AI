@@ -147,6 +147,40 @@ class Settings(BaseSettings):
     # Warm the local GGUF model at startup. Off by default to cut startup RAM/CPU
     # on low-end machines; the first message pays the load cost instead.
     SLM_WARMUP_ON_START: bool = False
+    # =========================================================================
+    # AGENT SKILLS (docs/architecture/skill_architecture.md)
+    # =========================================================================
+    ENABLE_SKILLS: bool = True
+    # Let trigger phrases activate skills without naming them. Explicit
+    # requests ("use the X skill", /skill run) work either way.
+    SKILLS_AUTO_ACTIVATE: bool = True
+    # Community (git-installed) skills only run when named, unless enabled.
+    SKILLS_AUTO_ACTIVATE_COMMUNITY: bool = False
+    SKILLS_MIN_SCORE: float = Field(default=2.5, ge=0.0, le=100.0)
+    SKILLS_MAX_PER_TASK: int = Field(default=3, ge=1, le=6)
+    # Meaning-based second stage (local MiniLM classifier) when no trigger
+    # phrase matched. Probability threshold tuned for ~0 false activations.
+    SKILLS_SEMANTIC_MATCHING: bool = True
+    SKILLS_SEMANTIC_MIN_PROBABILITY: float = Field(default=0.70, ge=0.3, le=0.99)
+    # Below that threshold, down to this one, one short LLM call confirms the
+    # classifier's top skill (fails closed: error/timeout → normal routing).
+    SKILLS_LLM_CONFIRM: bool = True
+    SKILLS_CONFIRM_MIN_PROBABILITY: float = Field(default=0.25, ge=0.05, le=0.99)
+    # Characters of skill instructions per prompt (~600 tokens: fits a 4k context).
+    SKILLS_INSTRUCTION_BUDGET_CHARS: int = Field(default=2400, ge=400, le=40000)
+    SKILLS_ALLOW_INSTALL: bool = True
+    SKILLS_ALLOWED_HOSTS: list[str] = Field(default_factory=lambda: ["github.com"])
+    # Repos whose "caution" scan verdicts may be installed without 'force'.
+    SKILLS_TRUSTED_REPOS: list[str] = Field(
+        default_factory=lambda: ["anthropics/skills", "openai/skills", "huggingface/skills"]
+    )
+    # Extra read-only skill directories managed by an organization/operator.
+    SKILLS_ORG_DIRS: list[str] = Field(default_factory=list)
+    # Profile needed to grant a sensitive capability (email.send, shell, ...).
+    SKILLS_SENSITIVE_GRANT_PROFILE: str = "system_full"
+    # Where user-authored/installed skills and the lock file live (default DATA_DIR/skills).
+    SKILLS_DATA_DIR: Path | None = None
+
     # Run Alembic migrations during host startup. Kept on for the FastAPI host;
     # the Telegram daemon starts with this disabled (migrations are an install step).
     RUN_MIGRATIONS_ON_START: bool = True
@@ -600,6 +634,11 @@ class Settings(BaseSettings):
         ws = base / "agent_workspace"
         ws.mkdir(parents=True, exist_ok=True)
         return ws
+
+    @property
+    def skills_data_dir(self) -> Path:
+        """User/installed skills + lock file (outside the repo's skills/ tree)."""
+        return self.SKILLS_DATA_DIR or ((self.DATA_DIR or (self.BASE_DIR / "data")) / "skills")
 
     @property
     def amaspace_root(self) -> Path:

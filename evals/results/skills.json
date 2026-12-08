@@ -1,0 +1,166 @@
+{
+  "skills_loaded": 15,
+  "invalid": {},
+  "selection": {
+    "cases": 19,
+    "exact_set_accuracy": 0.8947368421052632,
+    "precision": 1.0,
+    "recall": 0.9,
+    "misses": [
+      {
+        "query": "please triage my inbox and tell me what is urgent",
+        "expect": [
+          "email-triage"
+        ],
+        "got": [],
+        "ok": false,
+        "explicit": false
+      },
+      {
+        "query": "what do recent studies say about microplastics in drinking water, cite them",
+        "expect": [
+          "web-research"
+        ],
+        "got": [],
+        "ok": false,
+        "explicit": false
+      }
+    ]
+  },
+  "heldout": {
+    "lexical": {
+      "cases": 25,
+      "exact_set_accuracy": 0.04,
+      "precision": 1.0,
+      "recall": 0.04,
+      "wrong_skill": [],
+      "negatives": 35,
+      "false_activations": []
+    },
+    "production": {
+      "cases": 25,
+      "exact_set_accuracy": 0.44,
+      "precision": 1.0,
+      "recall": 0.44,
+      "wrong_skill": [],
+      "negatives": 35,
+      "false_activations": []
+    }
+  },
+  "false_activation": {
+    "queries": 70,
+    "rate": 0.014285714285714285,
+    "activations": [
+      {
+        "query": "put together a word doc summarizing the quarterly results",
+        "skills": [
+          "report-writing"
+        ]
+      }
+    ]
+  },
+  "context": {
+    "max_prompt_chars": 2455,
+    "median_prompt_chars": 1208,
+    "per_skill": [
+      {
+        "skill": "academic-research",
+        "raw_body_chars": 1284,
+        "prompt_chars": 1391,
+        "est_tokens": 347
+      },
+      {
+        "skill": "code-review",
+        "raw_body_chars": 1172,
+        "prompt_chars": 1273,
+        "est_tokens": 318
+      },
+      {
+        "skill": "data-analysis",
+        "raw_body_chars": 1105,
+        "prompt_chars": 1208,
+        "est_tokens": 302
+      },
+      {
+        "skill": "document-analysis",
+        "raw_body_chars": 1177,
+        "prompt_chars": 1284,
+        "est_tokens": 321
+      },
+      {
+        "skill": "email-triage",
+        "raw_body_chars": 819,
+        "prompt_chars": 921,
+        "est_tokens": 230
+      },
+      {
+        "skill": "fact-checking",
+        "raw_body_chars": 1026,
+        "prompt_chars": 1129,
+        "est_tokens": 282
+      },
+      {
+        "skill": "linux-troubleshooting",
+        "raw_body_chars": 934,
+        "prompt_chars": 1045,
+        "est_tokens": 261
+      },
+      {
+        "skill": "report-writing",
+        "raw_body_chars": 963,
+        "prompt_chars": 1067,
+        "est_tokens": 266
+      },
+      {
+        "skill": "scientific-critical-thinking",
+        "raw_body_chars": 12428,
+        "prompt_chars": 2366,
+        "est_tokens": 591
+      },
+      {
+        "skill": "summarization",
+        "raw_body_chars": 711,
+        "prompt_chars": 814,
+        "est_tokens": 203
+      },
+      {
+        "skill": "system-diagnostics",
+        "raw_body_chars": 478,
+        "prompt_chars": 586,
+        "est_tokens": 146
+      },
+      {
+        "skill": "systematic-debugging",
+        "raw_body_chars": 9365,
+        "prompt_chars": 2442,
+        "est_tokens": 610
+      },
+      {
+        "skill": "task-planning",
+        "raw_body_chars": 835,
+        "prompt_chars": 938,
+        "est_tokens": 234
+      },
+      {
+        "skill": "test-driven-development",
+        "raw_body_chars": 9424,
+        "prompt_chars": 2455,
+        "est_tokens": 613
+      },
+      {
+        "skill": "web-research",
+        "raw_body_chars": 1170,
+        "prompt_chars": 1272,
+        "est_tokens": 318
+      }
+    ]
+  },
+  "latency_ms": {
+    "median": 0.9821589992498048,
+    "p95": 1.2273949996597366
+  },
+  "enforcement": {
+    "skills": 15,
+    "violations": []
+  }
+}
