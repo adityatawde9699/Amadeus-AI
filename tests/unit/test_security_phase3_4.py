@@ -267,3 +267,24 @@ def test_compose_datastores_have_no_public_ports():
     publish_lines = [p for p in port_lines if ":" in p and "/" not in p]
     for entry in publish_lines:
         assert entry.startswith("127.0.0.1:"), f"Non-loopback port publish: {entry}"
+
+
+# --- NAT64 (RFC 6052) ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("addr", "public"),
+    [
+        ("64:ff9b::9765:d32a", True),  # 151.101.211.42 (public) via DNS64
+        ("64:ff9b::7f00:1", False),  # 127.0.0.1 — loopback smuggled through NAT64
+        ("64:ff9b::a00:1", False),  # 10.0.0.1 — private
+        ("64:ff9b::a9fe:a9fe", False),  # 169.254.169.254 — cloud metadata
+        ("64:ff9b:1::9765:d32a", False),  # local-use prefix stays non-public
+    ],
+)
+def test_nat64_addresses_checked_by_embedded_ipv4(addr: str, public: bool) -> None:
+    import ipaddress
+
+    from src.infra.tools.net_guard import _ip_is_public
+
+    assert _ip_is_public(ipaddress.ip_address(addr)) is public
